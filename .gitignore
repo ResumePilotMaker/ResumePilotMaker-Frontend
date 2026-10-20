@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+# Desktop renderer bundle, built by `npm run build:desktop`
+dist-desktop
 *.local
 
 # Editor directories and files

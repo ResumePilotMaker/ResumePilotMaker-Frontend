@@ -5,7 +5,9 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // Build output is generated, not authored: linting it only reports on
+  // minified bundles.
+  globalIgnores(['dist', 'dist-desktop']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

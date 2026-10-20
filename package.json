@@ -9,7 +9,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "desktop:dev": "electron ."
+    "build:desktop": "vite build --mode desktop",
+    "desktop:dev": "electron .",
+    "test:desktop": "node --test electron/urlPolicy.test.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

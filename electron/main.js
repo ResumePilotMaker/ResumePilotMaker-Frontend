@@ -1,44 +1,55 @@
 import { app, BrowserWindow, ipcMain, shell } from "electron";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { createUrlPolicy } from "./urlPolicy.js";
 
 /**
- * Milestones 1-2: secure shell plus a narrow preload bridge.
+ * Electron main process.
  *
- * This window intentionally loads a local placeholder page, not the Vite app.
- * The renderer surface is kept as small as possible:
- *   - one explicit IPC channel (`app:get-info`), sender-checked
- *   - no Node.js in the renderer
- *   - one BrowserWindow, local file only, no navigation
+ * Milestone 3: the window now hosts the real Vite renderer.
  *
- * Electron is ESM here (package.json sets "type": "module"). A sandboxed
- * *preload* cannot be ESM, so the bridge lives in a separate .cjs file.
+ *   development  -> http://localhost:5173 (Vite dev server, hot reload intact)
+ *   production   -> dist-desktop/index.html (relative asset URLs, see
+ *                   `npm run build:desktop`)
+ *
+ * `RESUMEPILOT_USE_DIST=1` forces the file:// path in development so the
+ * production bundle can be exercised without packaging anything.
+ *
+ * The privileged surface stays where Milestone 2 left it: one sender-checked
+ * IPC channel, no Node in the renderer, no navigation to outside pages.
  */
 
-// Electron's default app name is the package name ("frontend"), which would
-// show up in the window title and later in OS-level menus and install paths.
 app.setName("ResumePilot");
 
 const isDevelopment = !app.isPackaged;
 
-const SHELL_PAGE = path.join(import.meta.dirname, "shell.html");
-const PRELOAD_SCRIPT = path.join(import.meta.dirname, "preload.cjs");
-// loadFile() produces exactly this URL, so it doubles as the allow-list entry
-// for "which frame may call the bridge". Milestones 3-4 will add the dev server
-// origin and the packaged app protocol to this list.
-const SHELL_URL = pathToFileURL(SHELL_PAGE).href;
+const ELECTRON_DIR = import.meta.dirname;
+const PROJECT_ROOT = path.join(ELECTRON_DIR, "..");
+const SHELL_PAGE = path.join(ELECTRON_DIR, "shell.html");
+const PRELOAD_SCRIPT = path.join(ELECTRON_DIR, "preload.cjs");
+const DESKTOP_DIST_INDEX = path.join(PROJECT_ROOT, "dist-desktop", "index.html");
 
-/**
- * IPC sender check.
- *
- * Any frame can send a message; only our own top-level document may reach a
- * handler. Without this, a compromised or injected subframe would inherit the
- * bridge's privileges.
- */
-const isTrustedFrame = (event) => {
-  const frameUrl = event.senderFrame?.url;
-  return Boolean(frameUrl) && frameUrl === SHELL_URL;
-};
+const DEV_SERVER_URL =
+  process.env.RESUMEPILOT_RENDERER_URL || "http://localhost:5173";
+const DEV_SERVER_ORIGIN = new URL(DEV_SERVER_URL).origin;
+
+const useDevServer =
+  isDevelopment && process.env.RESUMEPILOT_USE_DIST !== "1";
+
+// Pages this app is allowed to display, plus (in development only) the exact
+// Vite origin. Everything else — including any remote page a link points at —
+// is rejected by `will-navigate` and by the IPC sender check.
+const isAppUrl = createUrlPolicy({
+  appFileUrls: [SHELL_PAGE, DESKTOP_DIST_INDEX].map(
+    (page) => pathToFileURL(page).href,
+  ),
+  devOrigin: useDevServer ? DEV_SERVER_ORIGIN : null,
+});
+
+const describeLoadFailure = () =>
+  useDevServer
+    ? `Could not reach the Vite dev server at ${DEV_SERVER_URL}. Start it with "npm run dev" in the frontend folder.`
+    : "Could not load the desktop bundle. Run \"npm run build:desktop\" first.";
 
 /**
  * Every privileged channel is registered here, once, with an explicit name.
@@ -47,7 +58,7 @@ const isTrustedFrame = (event) => {
  */
 const registerIpcHandlers = () => {
   ipcMain.handle("app:get-info", (event) => {
-    if (!isTrustedFrame(event)) {
+    if (!isAppUrl(event.senderFrame?.url)) {
       throw new Error("Blocked IPC call from an untrusted frame");
     }
 
@@ -99,13 +110,30 @@ const createMainWindow = () => {
     return { action: "deny" };
   });
 
-  // Only the local shell page may be displayed. This blocks a compromised or
-  // mistaken link from replacing the app UI with an arbitrary remote page.
+  // Only this app's own pages may be displayed. Client-side route changes do
+  // not fire this event, so the SPA router is unaffected.
   window.webContents.on("will-navigate", (event, url) => {
-    if (url !== window.webContents.getURL()) {
+    if (!isAppUrl(url)) {
       event.preventDefault();
     }
   });
+
+  // A missing dev server or an unbuilt bundle is a setup problem, not a crash.
+  // Show the local shell page with a readable hint instead of Chromium's
+  // offline error screen.
+  window.webContents.on(
+    "did-fail-load",
+    (_event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+      if (!isMainFrame) return;
+      console.error(
+        `Renderer failed to load ${validatedURL}: ${errorCode} ${errorDescription}`,
+      );
+      console.error(describeLoadFailure());
+      if (window.webContents.getURL() !== pathToFileURL(SHELL_PAGE).href) {
+        window.loadFile(SHELL_PAGE);
+      }
+    },
+  );
 
   if (isDevelopment) {
     window.webContents.on("render-process-gone", (_event, details) => {
@@ -113,7 +141,12 @@ const createMainWindow = () => {
     });
   }
 
-  window.loadFile(SHELL_PAGE);
+  if (useDevServer) {
+    window.loadURL(DEV_SERVER_URL);
+  } else {
+    window.loadFile(DESKTOP_DIST_INDEX);
+  }
+
   return window;
 };
 
