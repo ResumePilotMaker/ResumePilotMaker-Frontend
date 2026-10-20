@@ -2,13 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- No scripts are allowed on this page. When the real Vite app replaces
-         it (Milestone 3), the CSP is re-evaluated there rather than relaxed
-         here. `style-src 'unsafe-inline'` only permits the inline <style>
-         below; it does not allow inline scripts. -->
+    <!-- Only same-origin script files may run: the inline page script that
+         used to be forbidden is still forbidden, which keeps an injected
+         snippet from reaching the bridge. `style-src 'unsafe-inline'` permits
+         just the inline <style> below, not inline script. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:"
+      content="default-src 'self'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ResumePilot Desktop</title>
@@ -67,20 +67,59 @@
         background: #f1f5f9;
         font-size: 0.85em;
       }
+
+      #bridge-status {
+        margin-top: 1.4rem;
+        font-weight: 600;
+        color: #475569;
+      }
+
+      #bridge-status[data-state="ok"] {
+        color: #047857;
+      }
+
+      #bridge-status[data-state="error"] {
+        color: #b91c1c;
+      }
+
+      #bridge-details {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.3rem 0.9rem;
+        margin: 1rem 0 0;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+        text-align: left;
+        font-size: 0.85rem;
+      }
+
+      #bridge-details dt {
+        color: #64748b;
+      }
+
+      #bridge-details dd {
+        margin: 0;
+        color: #0f172a;
+        font-variant-numeric: tabular-nums;
+      }
     </style>
   </head>
   <body>
     <main>
-      <span class="badge">Milestone 1</span>
-      <h1>Electron shell OK</h1>
+      <span class="badge">Milestone 2</span>
+      <h1>Secure bridge ready</h1>
       <p>
-        A secure native window is running. The React UI is not loaded yet — that
-        arrives in Milestone 3.
+        A secure native window is running with a narrow preload bridge. The
+        React UI is not loaded yet — that arrives in Milestone 3.
       </p>
       <p>
         Renderer isolation is on: <code>nodeIntegration</code> is disabled,
-        <code>contextIsolation</code> and <code>sandbox</code> are enabled.
+        <code>contextIsolation</code> and <code>sandbox</code> are enabled, and
+        the only exposed method is <code>app.getInfo()</code>.
       </p>
+      <p id="bridge-status" data-state="pending">Checking bridge…</p>
+      <dl id="bridge-details"></dl>
     </main>
+    <script src="./shell.js"></script>
   </body>
 </html>

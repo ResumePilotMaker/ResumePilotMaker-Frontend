@@ -1,0 +1,23 @@
+// Sandboxed preload: the only code in the app that may talk to both the
+// renderer world and Electron's IPC layer.
+//
+// Plain CommonJS on purpose. Electron cannot load an ESM preload into a
+// sandboxed renderer (`sandbox: true`), so this file must stay `.cjs` even
+// though the rest of the project is ESM.
+//
+// Rules that keep this boundary narrow:
+//   - never expose `ipcRenderer` (or `require`) itself
+//   - every method is a named wrapper around exactly one channel
+//   - no generic send(channel, payload) escape hatch
+//   - only structured-cloneable values cross the bridge
+const { contextBridge, ipcRenderer } = require("electron");
+
+const desktopApi = {
+  app: {
+    // Harmless capability used to prove the main <-> renderer round trip.
+    // Returns sanitized metadata, never file system paths.
+    getInfo: () => ipcRenderer.invoke("app:get-info"),
+  },
+};
+
+contextBridge.exposeInMainWorld("resumePilotDesktop", desktopApi);
