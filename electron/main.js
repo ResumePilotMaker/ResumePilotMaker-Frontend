@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, shell } from "electron";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createUrlPolicy } from "./urlPolicy.js";
+import { fetchHealth, resolveApiOrigin } from "./apiClient.js";
 
 /**
  * Electron main process.
@@ -32,6 +33,14 @@ const DESKTOP_DIST_INDEX = path.join(PROJECT_ROOT, "dist-desktop", "index.html")
 const DEV_SERVER_URL =
   process.env.RESUMEPILOT_RENDERER_URL || "http://localhost:5173";
 const DEV_SERVER_ORIGIN = new URL(DEV_SERVER_URL).origin;
+
+// Validated once at boot: a misconfigured API URL should fail loudly here
+// rather than turn every later request into a confusing failure. Plain http is
+// only accepted for loopback, and a packaged build must use https.
+const API_ORIGIN = resolveApiOrigin(
+  process.env.RESUMEPILOT_API_URL || "http://localhost:3000",
+  { isPackaged: app.isPackaged },
+);
 
 const useDevServer =
   isDevelopment && process.env.RESUMEPILOT_USE_DIST !== "1";
@@ -74,6 +83,18 @@ const registerIpcHandlers = () => {
         node: process.versions.node,
       },
     };
+  });
+
+  // First real network capability, deliberately limited to a read-only probe.
+  // The request is made here so the renderer never needs the API URL, a CORS
+  // exception, or (later) a token.
+  ipcMain.handle("system:health", async (event) => {
+    if (!isAppUrl(event.senderFrame?.url)) {
+      throw new Error("Blocked IPC call from an untrusted frame");
+    }
+
+    const health = await fetchHealth(API_ORIGIN);
+    return { ok: health.status === "ok", apiOrigin: API_ORIGIN, ...health };
   });
 };
 

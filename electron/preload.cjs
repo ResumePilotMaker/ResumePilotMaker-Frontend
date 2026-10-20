@@ -18,6 +18,11 @@ const desktopApi = {
     // Returns sanitized metadata, never file system paths.
     getInfo: () => ipcRenderer.invoke("app:get-info"),
   },
+  system: {
+    // Read-only backend probe. The actual HTTP request happens in the main
+    // process; the renderer receives only the health payload.
+    health: () => ipcRenderer.invoke("system:health"),
+  },
 };
 
 contextBridge.exposeInMainWorld("resumePilotDesktop", desktopApi);
