@@ -18,4 +18,13 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  // Electron main process runs in Node, not a browser: it needs `process` and
+  // the other Node globals. Scoping this to electron/ keeps that from leaking
+  // into renderer code, which must not reach for Node APIs at all.
+  {
+    files: ['electron/**/*.js'],
+    languageOptions: {
+      globals: { ...globals.node },
+    },
+  },
 ])
