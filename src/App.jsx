@@ -1,6 +1,7 @@
 import "./App.css";
 import {
-  BrowserRouter as Router,
+  BrowserRouter,
+  HashRouter,
   Routes,
   Route,
   Navigate,
@@ -16,6 +17,13 @@ import MyResumes from "./components/MyResumes";
 import NotFound from "./components/common/NotFound";
 import { ResumeProvider } from "./contex/ResumeContex";
 import Footer from "./components/Footer";
+
+// The packaged desktop app is served from file://, where the History API
+// resolves app paths against the drive root ("file:///C:/editor/new"). A
+// reload or a deep link then lands outside index.html and the app never
+// mounts. Hash routing keeps every route inside the page for that case only;
+// the web build keeps real, shareable URLs.
+const Router = window.location.protocol === "file:" ? HashRouter : BrowserRouter;
 
 function App() {
   return (
