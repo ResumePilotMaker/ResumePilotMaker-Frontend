@@ -5,6 +5,7 @@ import { createUrlPolicy } from "./urlPolicy.js";
 import { fetchHealth, requestJson, resolveApiOrigin } from "./apiClient.js";
 import { createAuthService } from "./authService.js";
 import { createTokenStore } from "./authStore.js";
+import { createDataService } from "./dataService.js";
 
 /**
  * Electron main process.
@@ -70,11 +71,11 @@ const assertTrustedFrame = (event) => {
 };
 
 /**
- * Builds the desktop auth service. The session file lives in the OS app-data
- * directory, encrypted with OS facilities by safeStorage; the token never
- * reaches the renderer.
+ * Builds the services that talk to the backend. The session file lives in the
+ * OS app-data directory, encrypted with OS facilities by safeStorage; the token
+ * is shared by auth and data access but never reaches the renderer.
  */
-const createAuth = () => {
+const createBackend = () => {
   const store = createTokenStore({
     filePath: path.join(app.getPath("userData"), "session.bin"),
     crypto: {
@@ -84,7 +85,10 @@ const createAuth = () => {
     },
   });
 
-  return createAuthService({ apiOrigin: API_ORIGIN, requestJson, store });
+  return {
+    auth: createAuthService({ apiOrigin: API_ORIGIN, requestJson, store }),
+    data: createDataService({ apiOrigin: API_ORIGIN, requestJson, store }),
+  };
 };
 
 /**
@@ -93,7 +97,7 @@ const createAuth = () => {
  * capability must be a code change that a reviewer can see.
  */
 const registerIpcHandlers = () => {
-  const auth = createAuth();
+  const { auth, data } = createBackend();
 
   ipcMain.handle("app:get-info", (event) => {
     assertTrustedFrame(event);
@@ -141,6 +145,43 @@ const registerIpcHandlers = () => {
   ipcMain.handle("auth:logout", async (event) => {
     assertTrustedFrame(event);
     return auth.logout();
+  });
+
+  // Templates and resumes. Every call is an explicit channel; the renderer can
+  // neither choose a URL nor reach the token.
+  ipcMain.handle("templates:list", async (event) => {
+    assertTrustedFrame(event);
+    return data.templates.list();
+  });
+
+  ipcMain.handle("templates:get", async (event, id) => {
+    assertTrustedFrame(event);
+    return data.templates.get(id);
+  });
+
+  ipcMain.handle("resumes:list", async (event) => {
+    assertTrustedFrame(event);
+    return data.resumes.list();
+  });
+
+  ipcMain.handle("resumes:get", async (event, id) => {
+    assertTrustedFrame(event);
+    return data.resumes.get(id);
+  });
+
+  ipcMain.handle("resumes:create", async (event, payload) => {
+    assertTrustedFrame(event);
+    return data.resumes.create(payload);
+  });
+
+  ipcMain.handle("resumes:update", async (event, id, payload) => {
+    assertTrustedFrame(event);
+    return data.resumes.update(id, payload);
+  });
+
+  ipcMain.handle("resumes:remove", async (event, id) => {
+    assertTrustedFrame(event);
+    return data.resumes.remove(id);
   });
 };
 

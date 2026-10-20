@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { resumeApi, templateApi } from "../services/api";
-// Auth is selected per platform: the browser uses axios, the desktop app uses
-// the preload bridge so the JWT never touches renderer storage.
-import { authApi } from "../services/platform";
+// Every backend call is selected per platform: the browser uses axios, the
+// desktop app uses the preload bridge so the JWT never touches renderer
+// storage and no CORS exception is needed.
+import { authApi, resumeApi, templateApi } from "../services/platform";
 import { toast } from "react-hot-toast";
 import { ResumeContext } from "./resumeContext";
 

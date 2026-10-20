@@ -1,5 +1,10 @@
 import axios from "axios";
-import { API_ORIGIN, authApi as webAuthApi } from "./api";
+import {
+  API_ORIGIN,
+  authApi as webAuthApi,
+  resumeApi as webResumeApi,
+  templateApi as webTemplateApi,
+} from "./api";
 
 /**
  * The single place where the UI decides how to reach the backend.
@@ -8,8 +13,8 @@ import { API_ORIGIN, authApi as webAuthApi } from "./api";
  * Desktop: privileged calls go through the preload bridge into the main
  * process, which owns the API URL and the encrypted token.
  *
- * Auth and health are wired for now. Templates and resumes move over in the
- * next milestone.
+ * Auth, health, templates and resumes all route through here, so a component
+ * never has to know whether it is running on the web or on the desktop.
  */
 
 // Absent in a normal browser tab. This is the only check the app trusts, and
@@ -89,5 +94,46 @@ export const authApi = {
       throw unauthenticated();
     }
     return { data: { user: session.user } };
+  },
+};
+
+// The desktop bridge returns the API's own JSON body; wrapping it in { data }
+// keeps every consumer reading `response.data.*`, exactly as with axios.
+export const templateApi = {
+  async getTemplates() {
+    if (!isDesktop) return webTemplateApi.getTemplates();
+    return { data: await callDesktop(() => desktopBridge.templates.list()) };
+  },
+
+  async getTemplateById(id) {
+    if (!isDesktop) return webTemplateApi.getTemplateById(id);
+    return { data: await callDesktop(() => desktopBridge.templates.get(id)) };
+  },
+};
+
+export const resumeApi = {
+  async getResumes() {
+    if (!isDesktop) return webResumeApi.getResumes();
+    return { data: await callDesktop(() => desktopBridge.resumes.list()) };
+  },
+
+  async getResumeById(id) {
+    if (!isDesktop) return webResumeApi.getResumeById(id);
+    return { data: await callDesktop(() => desktopBridge.resumes.get(id)) };
+  },
+
+  async createResume(payload) {
+    if (!isDesktop) return webResumeApi.createResume(payload);
+    return { data: await callDesktop(() => desktopBridge.resumes.create(payload)) };
+  },
+
+  async updateResume(id, payload) {
+    if (!isDesktop) return webResumeApi.updateResume(id, payload);
+    return { data: await callDesktop(() => desktopBridge.resumes.update(id, payload)) };
+  },
+
+  async deleteResume(id) {
+    if (!isDesktop) return webResumeApi.deleteResume(id);
+    return { data: await callDesktop(() => desktopBridge.resumes.remove(id)) };
   },
 };

@@ -31,6 +31,19 @@ const desktopApi = {
     logout: () => ipcRenderer.invoke("auth:logout"),
     getSession: () => ipcRenderer.invoke("auth:get-session"),
   },
+  templates: {
+    // Returns the API response body ({ success, templates|template, message })
+    // so the renderer adapter can keep the existing axios-shaped contract.
+    list: () => ipcRenderer.invoke("templates:list"),
+    get: (id) => ipcRenderer.invoke("templates:get", id),
+  },
+  resumes: {
+    list: () => ipcRenderer.invoke("resumes:list"),
+    get: (id) => ipcRenderer.invoke("resumes:get", id),
+    create: (payload) => ipcRenderer.invoke("resumes:create", payload),
+    update: (id, payload) => ipcRenderer.invoke("resumes:update", id, payload),
+    remove: (id) => ipcRenderer.invoke("resumes:remove", id),
+  },
 };
 
 contextBridge.exposeInMainWorld("resumePilotDesktop", desktopApi);
