@@ -1,8 +1,10 @@
-import { app, BrowserWindow, ipcMain, shell } from "electron";
+import { app, BrowserWindow, ipcMain, safeStorage, shell } from "electron";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createUrlPolicy } from "./urlPolicy.js";
-import { fetchHealth, resolveApiOrigin } from "./apiClient.js";
+import { fetchHealth, requestJson, resolveApiOrigin } from "./apiClient.js";
+import { createAuthService } from "./authService.js";
+import { createTokenStore } from "./authStore.js";
 
 /**
  * Electron main process.
@@ -60,16 +62,41 @@ const describeLoadFailure = () =>
     ? `Could not reach the Vite dev server at ${DEV_SERVER_URL}. Start it with "npm run dev" in the frontend folder.`
     : "Could not load the desktop bundle. Run \"npm run build:desktop\" first.";
 
+/** Rejects any IPC call that did not come from this app's own page. */
+const assertTrustedFrame = (event) => {
+  if (!isAppUrl(event.senderFrame?.url)) {
+    throw new Error("Blocked IPC call from an untrusted frame");
+  }
+};
+
+/**
+ * Builds the desktop auth service. The session file lives in the OS app-data
+ * directory, encrypted with OS facilities by safeStorage; the token never
+ * reaches the renderer.
+ */
+const createAuth = () => {
+  const store = createTokenStore({
+    filePath: path.join(app.getPath("userData"), "session.bin"),
+    crypto: {
+      isAvailable: () => safeStorage.isEncryptionAvailable(),
+      encrypt: (value) => safeStorage.encryptString(value),
+      decrypt: (buffer) => safeStorage.decryptString(buffer),
+    },
+  });
+
+  return createAuthService({ apiOrigin: API_ORIGIN, requestJson, store });
+};
+
 /**
  * Every privileged channel is registered here, once, with an explicit name.
  * There is deliberately no generic `invoke(channel)` handler: adding a
  * capability must be a code change that a reviewer can see.
  */
 const registerIpcHandlers = () => {
+  const auth = createAuth();
+
   ipcMain.handle("app:get-info", (event) => {
-    if (!isAppUrl(event.senderFrame?.url)) {
-      throw new Error("Blocked IPC call from an untrusted frame");
-    }
+    assertTrustedFrame(event);
 
     // Sanitised on purpose: no __dirname, no user paths, no environment.
     return {
@@ -89,12 +116,31 @@ const registerIpcHandlers = () => {
   // The request is made here so the renderer never needs the API URL, a CORS
   // exception, or (later) a token.
   ipcMain.handle("system:health", async (event) => {
-    if (!isAppUrl(event.senderFrame?.url)) {
-      throw new Error("Blocked IPC call from an untrusted frame");
-    }
+    assertTrustedFrame(event);
 
     const health = await fetchHealth(API_ORIGIN);
     return { ok: health.status === "ok", apiOrigin: API_ORIGIN, ...health };
+  });
+
+  // Auth: the renderer sends credentials and receives a user, never a token.
+  ipcMain.handle("auth:login", async (event, payload) => {
+    assertTrustedFrame(event);
+    return auth.login(payload);
+  });
+
+  ipcMain.handle("auth:register", async (event, payload) => {
+    assertTrustedFrame(event);
+    return auth.register(payload);
+  });
+
+  ipcMain.handle("auth:get-session", async (event) => {
+    assertTrustedFrame(event);
+    return auth.getSession();
+  });
+
+  ipcMain.handle("auth:logout", async (event) => {
+    assertTrustedFrame(event);
+    return auth.logout();
   });
 };
 

@@ -23,6 +23,14 @@ const desktopApi = {
     // process; the renderer receives only the health payload.
     health: () => ipcRenderer.invoke("system:health"),
   },
+  auth: {
+    // Credentials cross the bridge; the issued JWT does not. Main stores it
+    // encrypted and attaches it to later requests itself.
+    login: (payload) => ipcRenderer.invoke("auth:login", payload),
+    register: (payload) => ipcRenderer.invoke("auth:register", payload),
+    logout: () => ipcRenderer.invoke("auth:logout"),
+    getSession: () => ipcRenderer.invoke("auth:get-session"),
+  },
 };
 
 contextBridge.exposeInMainWorld("resumePilotDesktop", desktopApi);
