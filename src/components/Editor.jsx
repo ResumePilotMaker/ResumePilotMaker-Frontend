@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { FaSave, FaArrowLeft, FaPalette } from "react-icons/fa";
+import { FaSave, FaArrowLeft, FaPalette, FaFilePdf } from "react-icons/fa";
 import { useResume } from "../contex/resumeContext";
+import { pdfApi } from "../services/platform";
 import ResumeForm from "./editor/ResumeForm";
 import ResumePreview from "./editor/ResumePreview";
 import {
@@ -32,6 +33,7 @@ const EditorContent = ({ id, templateParam, isNew }) => {
   const [resumeId, setResumeId] = useState(isNew ? null : id);
   const [isLoading, setIsLoading] = useState(!isNew);
   const [isSaving, setIsSaving] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   // Warn once per bad id. Doing this in render would fire on every keystroke.
   const warnedRef = useRef(false);
@@ -168,6 +170,25 @@ const EditorContent = ({ id, templateParam, isNew }) => {
     }
   };
 
+  // Exports exactly what is on screen, unsaved edits included: the draft goes
+  // to the main process, which renders it in a hidden window and writes the
+  // file after the save dialog. Nothing is sent to the API.
+  const handleExportPdf = async () => {
+    setIsExporting(true);
+    try {
+      const result = await pdfApi.exportResume(resume, template);
+      if (result?.canceled) {
+        toast("PDF export canceled");
+      } else {
+        toast.success(`PDF saved: ${result?.fileName ?? "resume.pdf"}`);
+      }
+    } catch (error) {
+      toast.error(error?.message || "Failed to export PDF");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   if (!authchecked || isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
@@ -213,6 +234,18 @@ const EditorContent = ({ id, templateParam, isNew }) => {
               ))}
             </select>
           </label>
+          {/* Desktop only: the browser has no way to write a PDF without a
+              separate print dialog, and the web flow stays as it was. */}
+          {pdfApi.isSupported && (
+            <button
+              onClick={handleExportPdf}
+              disabled={isExporting}
+              className="flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <FaFilePdf className="text-red-600" />
+              {isExporting ? "Exporting..." : "Export PDF"}
+            </button>
+          )}
           <button
             onClick={handleSave}
             disabled={isSaving}

@@ -1,4 +1,5 @@
-import { app, BrowserWindow, ipcMain, safeStorage, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } from "electron";
+import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { createUrlPolicy } from "./urlPolicy.js";
@@ -6,6 +7,7 @@ import { fetchHealth, requestJson, resolveApiOrigin } from "./apiClient.js";
 import { createAuthService } from "./authService.js";
 import { createTokenStore } from "./authStore.js";
 import { createDataService } from "./dataService.js";
+import { createPdfService, createPrintJobStore } from "./pdfService.js";
 
 /**
  * Electron main process.
@@ -98,6 +100,12 @@ const createBackend = () => {
  */
 const registerIpcHandlers = () => {
   const { auth, data } = createBackend();
+  const pdf = createPdfService({
+    jobs: printJobs,
+    renderPdf,
+    chooseSavePath,
+    writeFile: (filePath, bytes) => fs.writeFile(filePath, bytes),
+  });
 
   ipcMain.handle("app:get-info", (event) => {
     assertTrustedFrame(event);
@@ -183,6 +191,174 @@ const registerIpcHandlers = () => {
     assertTrustedFrame(event);
     return data.resumes.remove(id);
   });
+
+  // PDF export: the renderer hands over the draft it is displaying (saved or
+  // not) and gets back a plain result, never a file handle.
+  ipcMain.handle("resumes:export-pdf", async (event, payload) => {
+    assertTrustedFrame(event);
+    return pdf.exportPdf(payload, {
+      parentWindow: BrowserWindow.fromWebContents(event.sender),
+    });
+  });
+
+  ipcMain.handle("print:get-job", (event, jobId) => {
+    assertTrustedFrame(event);
+    if (!printWindowIds.has(event.sender.id)) {
+      throw new Error("Blocked print request from a non-print window");
+    }
+
+    const job = printJobs.get(jobId);
+    if (!job) {
+      throw new Error("This PDF export has expired");
+    }
+    return job;
+  });
+
+  // The print window reports that its layout (fonts included) is final, which
+  // is what keeps the first rendered page from being measured mid-paint.
+  ipcMain.handle("print:ready", (event, jobId) => {
+    assertTrustedFrame(event);
+    if (!printWindowIds.has(event.sender.id)) {
+      throw new Error("Blocked print request from a non-print window");
+    }
+    return { acknowledged: settlePrintReady(jobId) };
+  });
+};
+
+/**
+ * PDF export.
+ *
+ * A hidden window renders the print route from the same bundle (with the same
+ * preload) and `printToPDF` writes A4 pages. The draft reaches that window
+ * through a short-lived job store rather than the URL, so nothing in it is
+ * truncated and the renderer still never touches the file system.
+ */
+const printJobs = createPrintJobStore();
+
+// Only a print window may read a job or report it ready. Tracking webContents
+// ids keeps that check honest even if two exports overlap.
+const printWindowIds = new Set();
+const pendingPrintReady = new Map();
+const PRINT_READY_TIMEOUT_MS = 20_000;
+
+/** Resolves (or rejects) the render wait for one job; false if already settled. */
+const settlePrintReady = (jobId, error) => {
+  const pending = pendingPrintReady.get(jobId);
+  if (!pending) return false;
+  pendingPrintReady.delete(jobId);
+  clearTimeout(pending.timer);
+  if (error) pending.reject(error);
+  else pending.resolve();
+  return true;
+};
+
+const waitForPrintReady = (jobId) =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      pendingPrintReady.delete(jobId);
+      reject(new Error("Timed out while preparing the PDF"));
+    }, PRINT_READY_TIMEOUT_MS);
+    pendingPrintReady.set(jobId, { resolve, reject, timer });
+  });
+
+// The dev server uses BrowserRouter, so the print route has to be a real path
+// there; the packaged bundle is loaded from file:// and therefore hash-routed.
+const printUrl = (jobId) =>
+  useDevServer
+    ? `${DEV_SERVER_URL}/print/${jobId}`
+    : `${pathToFileURL(DESKTOP_DIST_INDEX).href}#/print/${jobId}`;
+
+const createPrintWindow = () => {
+  const printWindow = new BrowserWindow({
+    show: false,
+    width: 830,
+    height: 1180,
+    backgroundColor: "#ffffff",
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true,
+      preload: PRELOAD_SCRIPT,
+    },
+  });
+
+  const contentsId = printWindow.webContents.id;
+  printWindowIds.add(contentsId);
+  printWindow.on("closed", () => printWindowIds.delete(contentsId));
+
+  printWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  printWindow.webContents.on("will-navigate", (event, url) => {
+    if (!isAppUrl(url)) event.preventDefault();
+  });
+
+  return printWindow;
+};
+
+const renderPdf = async ({ jobId }) => {
+  const ready = waitForPrintReady(jobId);
+  // The wait is settled below in every exit path; this handler only exists so
+  // an early navigation failure cannot surface as an unhandled rejection.
+  ready.catch(() => {});
+
+  const printWindow = createPrintWindow();
+  printWindow.webContents.on("did-fail-load", (_event, code, description) => {
+    settlePrintReady(jobId, new Error(`Could not prepare the PDF (${code} ${description})`));
+  });
+  printWindow.webContents.on("render-process-gone", () => {
+    settlePrintReady(jobId, new Error("Could not prepare the PDF"));
+  });
+
+  try {
+    await printWindow.loadURL(printUrl(jobId));
+    await ready;
+
+    return await printWindow.webContents.printToPDF({
+      pageSize: "A4",
+      landscape: false,
+      printBackground: true,
+      // The print route declares `@page { size: A4; margin: 0 }`, so the PDF
+      // page box comes from CSS instead of a second, possibly different size.
+      preferCSSPageSize: true,
+      margins: { marginType: "none" },
+    });
+  } catch (error) {
+    settlePrintReady(jobId, error);
+    throw error;
+  } finally {
+    if (!printWindow.isDestroyed()) printWindow.destroy();
+  }
+};
+
+const documentsDirectory = () => {
+  try {
+    return app.getPath("documents");
+  } catch {
+    return app.getPath("home");
+  }
+};
+
+const chooseSavePath = async ({ filename, parentWindow }) => {
+  // Development-only automation hook: lets the export run end to end without a
+  // native dialog. A packaged build always shows the dialog.
+  const outputDir = app.isPackaged ? null : process.env.RESUMEPILOT_PDF_OUTPUT_DIR;
+  if (outputDir) {
+    await fs.mkdir(outputDir, { recursive: true });
+    return path.join(outputDir, filename);
+  }
+
+  const options = {
+    title: "Save resume as PDF",
+    defaultPath: path.join(documentsDirectory(), filename),
+    filters: [{ name: "PDF document", extensions: ["pdf"] }],
+    properties: ["createDirectory", "showOverwriteConfirmation"],
+  };
+
+  const result =
+    parentWindow && !parentWindow.isDestroyed()
+      ? await dialog.showSaveDialog(parentWindow, options)
+      : await dialog.showSaveDialog(options);
+
+  return result.canceled ? null : result.filePath;
 };
 
 const createMainWindow = () => {

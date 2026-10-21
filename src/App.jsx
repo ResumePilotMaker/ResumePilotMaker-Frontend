@@ -5,6 +5,7 @@ import {
   Routes,
   Route,
   Navigate,
+  Outlet,
 } from "react-router-dom";
 import HotToast from "./components/common/HotToast";
 import Navbar from "./components/Navbar";
@@ -15,6 +16,7 @@ import Templates from "./components/Templates";
 import Editor from "./components/Editor";
 import MyResumes from "./components/MyResumes";
 import NotFound from "./components/common/NotFound";
+import PrintResume from "./components/PrintResume";
 import { ResumeProvider } from "./contex/ResumeContex";
 import Footer from "./components/Footer";
 
@@ -25,31 +27,42 @@ import Footer from "./components/Footer";
 // the web build keeps real, shareable URLs.
 const Router = window.location.protocol === "file:" ? HashRouter : BrowserRouter;
 
+// Everything a person navigates: navbar, toasts and the auth bootstrap. The
+// print route is deliberately outside this layout - it is captured into a PDF
+// by a hidden window and must contain nothing but the resume.
+const MainLayout = () => (
+  <ResumeProvider>
+    <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-50">
+      <Navbar />
+      <HotToast />
+      <Outlet />
+    </div>
+    <Footer />
+  </ResumeProvider>
+);
+
 function App() {
   return (
     <Router>
-      <ResumeProvider>
-        <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-50">
-          <Navbar />
-          <HotToast />
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/templates" element={<Templates />} />
-            {/* /editor/new?template=<id> starts a fresh resume, /editor/:id
-                reopens a saved one. Both render the same component. */}
-            <Route path="/editor" element={<Navigate to="/editor/new" replace />} />
-            <Route path="/editor/:id" element={<Editor />} />
-            <Route path="/my-resumes" element={<MyResumes />} />
-            <Route path="/not-found" element={<NotFound />} />
-            {/* Must stay last: a leading "/*" would shadow every route above
-                it and send all navigation to the not-found page. */}
-            <Route path="/*" element={<Navigate to="/not-found" replace />} />
-          </Routes>
-        </div>
-        <Footer />
-      </ResumeProvider>
+      <Routes>
+        {/* Rendered alone: no navbar, no provider, no auth round trip. */}
+        <Route path="/print/:id" element={<PrintResume />} />
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/templates" element={<Templates />} />
+          {/* /editor/new?template=<id> starts a fresh resume, /editor/:id
+              reopens a saved one. Both render the same component. */}
+          <Route path="/editor" element={<Navigate to="/editor/new" replace />} />
+          <Route path="/editor/:id" element={<Editor />} />
+          <Route path="/my-resumes" element={<MyResumes />} />
+          <Route path="/not-found" element={<NotFound />} />
+          {/* Must stay last: a leading "/*" would shadow every route above
+              it and send all navigation to the not-found page. */}
+          <Route path="/*" element={<Navigate to="/not-found" replace />} />
+        </Route>
+      </Routes>
     </Router>
   );
 }

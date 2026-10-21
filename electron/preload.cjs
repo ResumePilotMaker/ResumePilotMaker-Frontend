@@ -43,6 +43,16 @@ const desktopApi = {
     create: (payload) => ipcRenderer.invoke("resumes:create", payload),
     update: (id, payload) => ipcRenderer.invoke("resumes:update", id, payload),
     remove: (id) => ipcRenderer.invoke("resumes:remove", id),
+    // Saves the draft shown in the editor as an A4 PDF. The draft travels to
+    // main (unsaved edits included); the chosen path and the file never come
+    // back through this channel, only a result summary.
+    exportPdf: (payload) => ipcRenderer.invoke("resumes:export-pdf", payload),
+  },
+  print: {
+    // Only the hidden print window calls these two. Main rejects them from any
+    // other frame, so they are useless to the editor itself.
+    getJob: (jobId) => ipcRenderer.invoke("print:get-job", jobId),
+    ready: (jobId) => ipcRenderer.invoke("print:ready", jobId),
   },
 };
 

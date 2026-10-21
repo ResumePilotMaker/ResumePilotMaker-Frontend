@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "build:desktop": "vite build --mode desktop",
     "desktop:dev": "electron .",
-    "test:desktop": "node --test electron/urlPolicy.test.js electron/apiClient.test.js electron/auth.test.js electron/data.test.js"
+    "test:desktop": "node --test electron/urlPolicy.test.js electron/apiClient.test.js electron/auth.test.js electron/data.test.js electron/pdf.test.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

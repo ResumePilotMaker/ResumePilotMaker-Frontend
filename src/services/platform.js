@@ -111,6 +111,41 @@ export const templateApi = {
   },
 };
 
+/**
+ * A4 PDF export. Desktop-only: the browser cannot write a file without a user
+ * gesture on a download, and the existing web behaviour is left untouched.
+ */
+export const pdfApi = {
+  isSupported: isDesktop,
+
+  async exportResume(resume, template) {
+    if (!isDesktop) {
+      throw new Error("PDF export is available in the desktop app");
+    }
+    return callDesktop(() =>
+      desktopBridge.resumes.exportPdf({ resume, template }),
+    );
+  },
+};
+
+/**
+ * The hidden print window's half of the export handshake. The editor never
+ * calls these; main rejects them from any frame that is not a print window.
+ */
+export const printApi = {
+  async getJob(jobId) {
+    if (!isDesktop) {
+      throw new Error("Print jobs are only available in the desktop app");
+    }
+    return callDesktop(() => desktopBridge.print.getJob(jobId));
+  },
+
+  async ready(jobId) {
+    if (!isDesktop) return { acknowledged: false };
+    return callDesktop(() => desktopBridge.print.ready(jobId));
+  },
+};
+
 export const resumeApi = {
   async getResumes() {
     if (!isDesktop) return webResumeApi.getResumes();
