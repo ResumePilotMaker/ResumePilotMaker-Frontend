@@ -1,91 +1,85 @@
-# ResumePilot — frontend and desktop app
+# ResumePilot frontend and desktop app
 
-React + Vite renderer that runs both as a website and as an Electron desktop
-app. The desktop app talks to the Express backend from the main process, keeps
-the login token encrypted with the OS keychain (`safeStorage`), and exports
-resumes as native A4 PDFs.
+ResumePilot is a React 19 + Vite web frontend with an Electron desktop shell. The desktop shell keeps the renderer sandboxed, routes API requests through Electron's main process, stores its login token using the operating system's secure storage, and exports resumes to PDF.
 
 ## Requirements
 
-- Node.js 20+ and npm
-- The backend from `../ResumePilotMaker-backend` running on `http://localhost:3000`
-  (MySQL required; see that project's `.env.example`)
+- Windows 10/11 (for the documented installer workflow)
+- Node.js 22.12+ LTS (or Node.js 20.19+) and npm
+- A running ResumePilot backend; see [the backend setup guide](../ResumePilotMaker-backend/README.md)
 
-## Development
+For complete setup—including MySQL and first-time database setup—see [SETUP_FOR_FRIEND.md](SETUP_FOR_FRIEND.md).
 
-```bash
-npm install
-npm run dev          # web app on http://localhost:5173
-npm run desktop:dev  # Electron window loading the Vite dev server
+## Run locally
+
+Install dependencies once:
+
+```powershell
+npm ci
 ```
 
-The backend's `CORS_ORIGIN` allow-list is `http://localhost:5173`. A second web
-dev server on another port will load pages but every API call will be blocked by
-CORS. The desktop app has no CORS dependency at all.
+Start the frontend and desktop in separate terminals. The backend must also be running at `http://localhost:3000`.
 
-### Checks
+Terminal 1 (web):
 
-```bash
+```powershell
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser.
+
+Terminal 2 (Electron):
+
+```powershell
+npm run desktop:dev
+```
+
+Vite's default port (`5173`) is allowed by the backend's `CORS_ORIGIN`. If Vite chooses another port, web API requests will fail CORS checks unless the backend allow-list is updated. Electron requests are sent from the main process and do not rely on browser CORS.
+
+## Verify and build
+
+```powershell
 npm run lint
-npm run test:desktop   # node --test, runs the Electron main-process modules
-npm run build          # web bundle -> dist/
-npm run build:desktop  # desktop bundle -> dist-desktop/ (relative asset URLs)
+npm run test:desktop
+npm run build          # Web bundle in dist/
+npm run build:desktop  # Desktop renderer in dist-desktop/
 ```
 
-## Running the desktop bundle without packaging
+To run the built desktop renderer without creating an installer:
 
-```bash
+```powershell
 npm run build:desktop
-RESUMEPILOT_USE_DIST=1 npx electron .        # PowerShell: $env:RESUMEPILOT_USE_DIST=1
+$env:RESUMEPILOT_USE_DIST = "1"
+npx electron .
+Remove-Item Env:RESUMEPILOT_USE_DIST
 ```
 
-`file://` uses hash routing, so the window address looks like
-`.../dist-desktop/index.html#/editor/<id>`.
+## Build a Windows installer
 
-## Packaging (Windows)
-
-```bash
-npm run pack:win   # unpacked app -> release/win-unpacked/ResumePilot.exe
-npm run dist:win   # NSIS installer -> release/ResumePilot-Setup-<version>.exe
+```powershell
+npm run pack:win  # Unpacked app: release/win-unpacked/ResumePilot.exe
+npm run dist:win  # NSIS installer: release/ResumePilot-Setup-<version>.exe
 ```
 
-Both scripts rebuild `dist-desktop` first. Packaging configuration lives in the
-`build` field of `package.json`; the icon is generated once by `npm run icon`
-into `build/icon.png` + `build/icon.ico` and then committed.
+The installer includes the frontend and Electron, but **not the API server or MySQL**. The backend must be running and reachable separately. By default the desktop app calls `http://localhost:3000`; to use a hosted server, configure an HTTPS API URL as described below.
 
-Notes:
+The installer is unsigned, so Windows SmartScreen may show a warning. No auto-update publishing service is configured. Do not commit code-signing certificates or credentials.
 
-- The installer is **not code-signed**, so Windows SmartScreen warns on first
-  run. Signing needs a certificate and is configured with `win.certificateFile` /
-  `CSC_LINK` — never commit a certificate.
-- No update feed is configured (`latest.yml` is produced but nothing publishes
-  it). Auto-update requires `electron-updater` plus a publish provider.
-- `electronDist` points at the Electron binary already installed by npm, which
-  avoids a second download and keeps the packaged runtime identical to the one
-  used in development.
+## Configure the desktop API
 
-## Choosing the backend for a packaged app
-
-The API URL is resolved once at startup, first match wins:
+At startup the app selects the first configured URL:
 
 1. `RESUMEPILOT_API_URL` environment variable
-2. `%APPDATA%\ResumePilot\config.json` → `{ "apiUrl": "https://api.example.com" }`
-3. `http://localhost:3000`
+2. `%APPDATA%\ResumePilot\config.json`, for example:
 
-Plain `http` is accepted only for loopback addresses; every remote endpoint must
-be `https`. An unreadable or malformed `config.json` shows a native error dialog
-and the app exits instead of silently falling back.
+   ```json
+   { "apiUrl": "https://api.example.com" }
+   ```
 
-The same folder holds `session.bin` (the encrypted login token). Delete it — or
-use Logout — to sign out.
+3. `http://localhost:3000` (development/default)
 
-## Desktop architecture in one paragraph
+Remote URLs must use HTTPS; plain HTTP is allowed only for loopback addresses. The backend must be deployed and reachable independently for a hosted configuration. The same `%APPDATA%\ResumePilot` folder contains `session.bin`, the encrypted login session; use Logout or remove that file to sign out.
 
-The renderer has no Node access (`nodeIntegration: false`, `sandbox: true`).
-`electron/preload.cjs` exposes a fixed set of sender-checked IPC methods, and
-`electron/main.js` owns the API URL, the token, the file system and the hidden
-window used for PDF export. The renderer picks between axios (web) and the
-bridge (desktop) in `src/services/platform.js`; components never branch on the
-platform themselves. Security-relevant helpers are unit-tested without Electron:
-`urlPolicy.js`, `apiClient.js`, `appConfig.js`, `authStore.js`, `authService.js`,
-`dataService.js`, `pdfService.js`.
+## Architecture
+
+The Electron renderer has no Node.js access (`nodeIntegration: false`, sandbox enabled). `electron/preload.cjs` exposes a narrow, sender-checked IPC bridge; `electron/main.js` owns API calls, secure token storage and PDF export. `src/services/platform.js` selects the bridge in Electron and Axios in the browser, so UI components do not need platform-specific code. File-based desktop builds use hash routing; the website uses browser routing.
