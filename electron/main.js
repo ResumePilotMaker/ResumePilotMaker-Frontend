@@ -8,6 +8,10 @@ import { createAuthService } from "./authService.js";
 import { createTokenStore } from "./authStore.js";
 import { createDataService } from "./dataService.js";
 import { createPdfService, createPrintJobStore } from "./pdfService.js";
+import {
+  CONFIG_FILE_NAME,
+  resolveConfiguredApiUrl,
+} from "./appConfig.js";
 
 /**
  * Electron main process.
@@ -26,6 +30,9 @@ import { createPdfService, createPrintJobStore } from "./pdfService.js";
  */
 
 app.setName("ResumePilot");
+// Groups taskbar entries and notifications under one identity, and must match
+// the `appId` in the electron-builder configuration.
+app.setAppUserModelId("com.resumepilot.desktop");
 
 const isDevelopment = !app.isPackaged;
 
@@ -40,12 +47,24 @@ const DEV_SERVER_URL =
 const DEV_SERVER_ORIGIN = new URL(DEV_SERVER_URL).origin;
 
 // Validated once at boot: a misconfigured API URL should fail loudly here
-// rather than turn every later request into a confusing failure. Plain http is
-// only accepted for loopback, and a packaged build must use https.
-const API_ORIGIN = resolveApiOrigin(
-  process.env.RESUMEPILOT_API_URL || "http://localhost:3000",
-  { isPackaged: app.isPackaged },
-);
+// rather than turn every later request into a confusing failure. A packaged
+// build cannot read a shell environment, so the endpoint comes from
+// `<userData>/config.json` (or an env override) instead of being compiled in.
+const API_CONFIG_PATH = path.join(app.getPath("userData"), CONFIG_FILE_NAME);
+
+const apiConfig = (() => {
+  try {
+    const resolved = resolveConfiguredApiUrl({
+      env: process.env,
+      configPath: API_CONFIG_PATH,
+    });
+    return { ...resolved, origin: resolveApiOrigin(resolved.apiUrl) };
+  } catch (error) {
+    return { error };
+  }
+})();
+
+const API_ORIGIN = apiConfig.error ? null : apiConfig.origin;
 
 const useDevServer =
   isDevelopment && process.env.RESUMEPILOT_USE_DIST !== "1";
@@ -435,6 +454,19 @@ const createMainWindow = () => {
 };
 
 app.whenReady().then(() => {
+  // No window exists yet, so a native dialog is the only way to explain a bad
+  // endpoint. Quitting beats running with a backend the app cannot reach.
+  if (!API_ORIGIN) {
+    dialog.showErrorBox(
+      "ResumePilot configuration error",
+      apiConfig.error?.message || "The API endpoint is not configured.",
+    );
+    app.quit();
+    return;
+  }
+
+  console.info(`API endpoint: ${API_ORIGIN} (from ${apiConfig.source})`);
+
   // Handlers are registered before the first window exists, so a renderer can
   // never fire a call into a half-initialised main process.
   registerIpcHandlers();

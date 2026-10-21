@@ -25,11 +25,17 @@ test("resolveApiOrigin normalises and validates the configured URL", () => {
 test("resolveApiOrigin rejects unsafe origins", () => {
   assert.throws(() => resolveApiOrigin("ftp://localhost:3000"), /http or https/);
   assert.throws(() => resolveApiOrigin("http://192.168.0.10:3000"), /local API/);
-  assert.throws(
-    () => resolveApiOrigin("http://localhost:3000", { isPackaged: true }),
-    /requires an https API URL/,
-  );
+  assert.throws(() => resolveApiOrigin("http://api.example.com"), /local API/);
   assert.throws(() => resolveApiOrigin("not a url"), /Invalid API URL/);
+});
+
+// Loopback traffic never leaves the machine, so a locally hosted backend stays
+// reachable from a packaged build. Remote hosts are still https-only.
+test("plain http stays allowed for loopback only", () => {
+  for (const origin of ["http://localhost:3000", "http://127.0.0.1:3000", "http://[::1]:3000"]) {
+    assert.equal(resolveApiOrigin(origin), origin);
+  }
+  assert.throws(() => resolveApiOrigin("http://10.0.0.5:3000"), /local API/);
 });
 
 test("requestJson returns parsed JSON for a healthy response", async () => {

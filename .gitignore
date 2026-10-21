@@ -12,6 +12,8 @@ dist
 dist-ssr
 # Desktop renderer bundle, built by `npm run build:desktop`
 dist-desktop
+# electron-builder output (installers, unpacked app)
+release
 *.local
 
 # Editor directories and files

@@ -16,15 +16,14 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 /**
  * Validates and normalises the configured API origin.
  *
- * Only http(s) is accepted, plain http is restricted to loopback (so a
- * packaged build can never talk to a remote server in the clear), and a
- * packaged build must use https.
+ * Only http(s) is accepted, and plain http is restricted to loopback. Loopback
+ * traffic never leaves the machine, so a packaged build may still talk to a
+ * locally hosted backend; every remote API must use https.
  *
  * @param {string} raw
- * @param {{ isPackaged?: boolean }} [options]
  * @returns {string} normalised origin, e.g. "https://api.example.com"
  */
-export const resolveApiOrigin = (raw, { isPackaged = false } = {}) => {
+export const resolveApiOrigin = (raw) => {
   let parsed;
   try {
     parsed = new URL(raw);
@@ -36,13 +35,8 @@ export const resolveApiOrigin = (raw, { isPackaged = false } = {}) => {
     throw new Error(`API URL must use http or https, got ${parsed.protocol}`);
   }
 
-  if (parsed.protocol === "http:") {
-    if (!LOOPBACK_HOSTS.has(parsed.hostname)) {
-      throw new Error("Plain http is only allowed for a local API");
-    }
-    if (isPackaged) {
-      throw new Error("A packaged build requires an https API URL");
-    }
+  if (parsed.protocol === "http:" && !LOOPBACK_HOSTS.has(parsed.hostname)) {
+    throw new Error("Plain http is only allowed for a local API");
   }
 
   // Trailing slashes/paths are dropped: every caller joins a path itself.
