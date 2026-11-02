@@ -10,6 +10,11 @@
 // Template ids are slugs ("china-tech-002"); resume ids are UUIDs. Both fit.
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_PAYLOAD_BYTES = 100_000; // matches the API's default JSON body limit
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const ALLOWED_UPLOAD_TYPES = new Set([
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+]);
 
 const requireId = (id, label) => {
   if (typeof id !== "string" || !ID_PATTERN.test(id)) {
@@ -86,6 +91,51 @@ export const createDataService = ({ apiOrigin, requestJson, store }) => {
           `/api/resumes/${encodeURIComponent(requireId(id, "resume id"))}`,
           { method: "DELETE" },
         ),
+    },
+    career: {
+        jobs: async (filters = {}) => {
+          if (!filters || typeof filters !== "object" || Array.isArray(filters)) {
+            throw new Error("Invalid career filters");
+          }
+          const query = new URLSearchParams();
+          for (const [key, value] of Object.entries(filters)) {
+            if (value) query.set(key, String(value));
+          }
+          const suffix = query.toString() ? `?${query.toString()}` : "";
+          return authorized(`/api/career/jobs${suffix}`);
+        },
+        analyse: async (resume) =>
+          authorized("/api/career/analyse", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: serializeResume({ resume }),
+          }),
+      analyseFile: async (file) => {
+          if (
+            !file ||
+            !ALLOWED_UPLOAD_TYPES.has(file.type) ||
+            typeof file.name !== "string" ||
+            !(file.bytes instanceof Uint8Array)
+          ) {
+            throw new Error("Invalid PDF upload");
+          }
+          if (file.bytes.byteLength > MAX_UPLOAD_BYTES) {
+            throw new Error("Uploaded file is too large");
+          }
+          const token = await store.load();
+          if (!token) {
+            const error = new Error("Not authenticated");
+            error.status = 401;
+            throw error;
+          }
+          const form = new FormData();
+          form.append("resume", new Blob([file.bytes], { type: file.type }), file.name);
+          return requestJson(`${apiOrigin}/api/career/analyse-file`, {
+            method: "POST",
+            headers: { Authorization: "Bearer " + token },
+            body: form,
+          });
+      },
     },
   };
 };

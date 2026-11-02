@@ -4,6 +4,7 @@ import {
   authApi as webAuthApi,
   resumeApi as webResumeApi,
   templateApi as webTemplateApi,
+  careerApi as webCareerApi,
 } from "./api";
 
 /**
@@ -170,5 +171,31 @@ export const resumeApi = {
   async deleteResume(id) {
     if (!isDesktop) return webResumeApi.deleteResume(id);
     return { data: await callDesktop(() => desktopBridge.resumes.remove(id)) };
+  },
+};
+
+export const careerApi = {
+  async getJobs(filters = {}) {
+    if (!isDesktop) return webCareerApi.getJobs(filters);
+    return { data: await callDesktop(() => desktopBridge.career.jobs(filters)) };
+  },
+
+  async analyseResume(resume) {
+    if (!isDesktop) return webCareerApi.analyseResume(resume);
+    return { data: await callDesktop(() => desktopBridge.career.analyse(resume)) };
+  },
+
+  async analyseFile(file) {
+    if (!isDesktop) return webCareerApi.analyseFile(file);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    return {
+      data: await callDesktop(() =>
+        desktopBridge.career.analyseFile({
+          name: file.name,
+          type: file.type,
+          bytes,
+        }),
+      ),
+    };
   },
 };

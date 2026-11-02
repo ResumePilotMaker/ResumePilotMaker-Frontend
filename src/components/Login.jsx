@@ -11,7 +11,7 @@ const Login = () => {
   // Templates and Editor both push `state.from` before redirecting here, so a
   // user who clicked a template lands back on that exact editor URL instead of
   // a generic home page.
-  const from = location.state?.from || "/my-resumes";
+  const from = location.state?.from || "/dashboard";
 
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
@@ -77,18 +77,18 @@ const Login = () => {
     }`;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl p-8">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full mb-4 shadow-lg shadow-blue-200">
+          <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-blue-600 to-indigo-600 shadow-md">
             <FaSignInAlt className="w-7 h-7 text-white" />
           </div>
-          <h2 className="text-3xl font-bold text-gray-900">Welcome Back</h2>
-          <p className="text-gray-500 mt-2">Sign in to continue building your resume</p>
+          <h2 className="text-3xl font-bold text-slate-900">Welcome back</h2>
+          <p className="mt-2 text-slate-500">Sign in to continue building your resume</p>
         </div>
 
         {serverError && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm flex items-center">
+          <div role="alert" className="mb-4 flex items-center rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
             <span className="mr-2">⚠️</span>
             {serverError}
           </div>
@@ -152,7 +152,7 @@ const Login = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 px-4 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-blue-200 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>

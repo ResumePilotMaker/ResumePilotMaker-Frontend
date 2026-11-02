@@ -48,6 +48,11 @@ const desktopApi = {
     // back through this channel, only a result summary.
     exportPdf: (payload) => ipcRenderer.invoke("resumes:export-pdf", payload),
   },
+  career: {
+    jobs: (filters) => ipcRenderer.invoke("career:jobs", filters),
+    analyse: (resume) => ipcRenderer.invoke("career:analyse", resume),
+    analyseFile: (file) => ipcRenderer.invoke("career:analyse-file", file),
+  },
   print: {
     // Only the hidden print window calls these two. Main rejects them from any
     // other frame, so they are useless to the editor itself.

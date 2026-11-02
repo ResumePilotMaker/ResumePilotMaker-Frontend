@@ -211,6 +211,21 @@ const registerIpcHandlers = () => {
     return data.resumes.remove(id);
   });
 
+  ipcMain.handle("career:jobs", async (event, query) => {
+    assertTrustedFrame(event);
+    return data.career.jobs(query);
+  });
+
+  ipcMain.handle("career:analyse", async (event, resume) => {
+    assertTrustedFrame(event);
+    return data.career.analyse(resume);
+  });
+
+  ipcMain.handle("career:analyse-file", async (event, file) => {
+    assertTrustedFrame(event);
+    return data.career.analyseFile(file);
+  });
+
   // PDF export: the renderer hands over the draft it is displaying (saved or
   // not) and gets back a plain result, never a file handle.
   ipcMain.handle("resumes:export-pdf", async (event, payload) => {

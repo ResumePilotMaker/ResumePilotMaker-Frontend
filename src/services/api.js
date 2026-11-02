@@ -48,4 +48,17 @@ export const templateApi = {
   getTemplateById: (id) => api.get(`/templates/${id}`),
 };
 
+export const careerApi = {
+  getJobs: (filters = {}) =>
+    api.get("/career/jobs", { params: filters }),
+  analyseResume: (resume) => api.post("/career/analyse", { resume }),
+  analyseFile: (file) => {
+    const formData = new FormData();
+    formData.append("resume", file);
+    return api.post("/career/analyse-file", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+};
+
 export default api;

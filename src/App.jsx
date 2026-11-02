@@ -19,6 +19,8 @@ import NotFound from "./components/common/NotFound";
 import PrintResume from "./components/PrintResume";
 import { ResumeProvider } from "./contex/ResumeContex";
 import Footer from "./components/Footer";
+import Dashboard from "./components/Dashboard";
+import CareerAssistant from "./components/CareerAssistant";
 
 // The packaged desktop app is served from file://, where the History API
 // resolves app paths against the drive root ("file:///C:/editor/new"). A
@@ -32,7 +34,7 @@ const Router = window.location.protocol === "file:" ? HashRouter : BrowserRouter
 // by a hidden window and must contain nothing but the resume.
 const MainLayout = () => (
   <ResumeProvider>
-    <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-50">
+    <div className="min-h-screen bg-slate-50">
       <Navbar />
       <HotToast />
       <Outlet />
@@ -52,6 +54,8 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/templates" element={<Templates />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/career-assistant" element={<CareerAssistant />} />
           {/* /editor/new?template=<id> starts a fresh resume, /editor/:id
               reopens a saved one. Both render the same component. */}
           <Route path="/editor" element={<Navigate to="/editor/new" replace />} />
