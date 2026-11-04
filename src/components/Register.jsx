@@ -33,7 +33,7 @@ const Register = () => {
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/");
+      navigate("/dashboard");
     }
   }, [isAuthenticated, navigate]);
 
@@ -154,22 +154,22 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl p-8 transition-all duration-300 hover:shadow-3xl">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full mb-4 shadow-lg shadow-blue-200">
+          <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-blue-600 to-indigo-600 shadow-md">
             <FaUserPlus className="w-8 h-8 text-white" />
           </div>
-          <h2 className="text-3xl font-bold text-gray-900">Create Account</h2>
-          <p className="text-gray-500 mt-2">
+          <h2 className="text-3xl font-bold text-slate-900">Create your account</h2>
+          <p className="mt-2 text-slate-500">
             Join us and start building your resume
           </p>
         </div>
 
         {/* Success Message */}
         {registerSuccess && (
-          <div className="mb-4 p-3 bg-green-50 border border-green-200 text-green-600 rounded-lg text-sm flex items-center">
+          <div role="status" className="mb-4 flex items-center rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
             <span className="mr-2">✅</span>
             Registration successful! Redirecting...
           </div>
@@ -177,7 +177,7 @@ const Register = () => {
 
         {/* Server Error */}
         {serverError && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm flex items-center">
+          <div role="alert" className="mb-4 flex items-center rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
             <span className="mr-2">⚠️</span>
             {serverError}
           </div>

@@ -1,13 +1,22 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Build, manage and export resumes on the desktop.",
+  "author": "ResumePilot",
   "type": "module",
+  "main": "electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:desktop": "vite build --mode desktop",
+    "desktop:dev": "electron .",
+    "icon": "node scripts/make-icon.mjs",
+    "pack:win": "npm run build:desktop && electron-builder --win --dir",
+    "dist:win": "npm run build:desktop && electron-builder --win nsis",
+    "test:desktop": "node --test electron/urlPolicy.test.js electron/apiClient.test.js electron/appConfig.test.js electron/auth.test.js electron/data.test.js electron/pdf.test.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -22,11 +31,49 @@
     "remark-gfm": "^4.0.1",
     "tailwindcss": "^4.3.3"
   },
+  "build": {
+    "appId": "com.resumepilot.desktop",
+    "productName": "ResumePilot",
+    "copyright": "Copyright © 2026 ResumePilot",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist-desktop/**/*",
+      "electron/**/*",
+      "!electron/*.test.js",
+      "!node_modules/**/*"
+    ],
+    "asar": true,
+    "electronDist": "node_modules/electron/dist",
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ResumePilot",
+      "artifactName": "ResumePilot-Setup-${version}.${ext}",
+      "uninstallDisplayName": "ResumePilot ${version}"
+    }
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
+    "electron": "^44.9.1",
+    "electron-builder": "^26.15.3",
     "eslint": "^10.8.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",

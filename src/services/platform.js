@@ -1,0 +1,201 @@
+import axios from "axios";
+import {
+  API_ORIGIN,
+  authApi as webAuthApi,
+  resumeApi as webResumeApi,
+  templateApi as webTemplateApi,
+  careerApi as webCareerApi,
+} from "./api";
+
+/**
+ * The single place where the UI decides how to reach the backend.
+ *
+ * Web: the browser talks to the Express API directly, exactly as before.
+ * Desktop: privileged calls go through the preload bridge into the main
+ * process, which owns the API URL and the encrypted token.
+ *
+ * Auth, health, templates and resumes all route through here, so a component
+ * never has to know whether it is running on the web or on the desktop.
+ */
+
+// Absent in a normal browser tab. This is the only check the app trusts, and
+// the method itself is verified rather than assumed.
+const desktopBridge =
+  typeof window !== "undefined" ? window.resumePilotDesktop : undefined;
+
+export const isDesktop = Boolean(desktopBridge?.system?.health);
+
+const normalizeHealth = (payload) => ({
+  status: typeof payload?.status === "string" ? payload.status : "unknown",
+  uptime: Number.isFinite(payload?.uptime) ? payload.uptime : 0,
+});
+
+export const systemApi = {
+  health: async () => {
+    if (isDesktop) {
+      // Runs in the main process: no CORS, no cookies, no API URL in the
+      // renderer. Errors arrive as a plain message via IPC.
+      return normalizeHealth(await desktopBridge.system.health());
+    }
+
+    const { data } = await axios.get(`${API_ORIGIN}/health`);
+    return normalizeHealth(data);
+  },
+};
+
+// Electron wraps a rejected `invoke` in a verbose prefix. Strip it so the UI
+// shows the same message it would show on the web.
+const IPC_ERROR_PREFIX = /^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/;
+
+const toDesktopError = (error) => {
+  const message = String(error?.message ?? error).replace(IPC_ERROR_PREFIX, "");
+  const wrapped = new Error(message);
+  wrapped.desktop = true;
+  return wrapped;
+};
+
+const callDesktop = async (operation) => {
+  try {
+    return await operation();
+  } catch (error) {
+    throw toDesktopError(error);
+  }
+};
+
+// The rest of the app branches on `error.response.status`, so a desktop 401 has
+// to look like an axios 401 rather than a plain IPC failure.
+const unauthenticated = () => {
+  const error = new Error("Not authenticated");
+  error.response = { status: 401, data: { message: "Not authenticated" } };
+  return error;
+};
+
+export const authApi = {
+  async login(credentials) {
+    if (!isDesktop) return webAuthApi.login(credentials);
+    // Main returns { user, message, persisted }; the token stays in main.
+    return { data: await callDesktop(() => desktopBridge.auth.login(credentials)) };
+  },
+
+  async register(details) {
+    if (!isDesktop) return webAuthApi.register(details);
+    return { data: await callDesktop(() => desktopBridge.auth.register(details)) };
+  },
+
+  async logout() {
+    if (!isDesktop) return webAuthApi.logout();
+    await callDesktop(() => desktopBridge.auth.logout());
+  },
+
+  async getMe() {
+    if (!isDesktop) return webAuthApi.getMe();
+
+    const session = await callDesktop(() => desktopBridge.auth.getSession());
+    if (!session?.user) {
+      throw unauthenticated();
+    }
+    return { data: { user: session.user } };
+  },
+};
+
+// The desktop bridge returns the API's own JSON body; wrapping it in { data }
+// keeps every consumer reading `response.data.*`, exactly as with axios.
+export const templateApi = {
+  async getTemplates() {
+    if (!isDesktop) return webTemplateApi.getTemplates();
+    return { data: await callDesktop(() => desktopBridge.templates.list()) };
+  },
+
+  async getTemplateById(id) {
+    if (!isDesktop) return webTemplateApi.getTemplateById(id);
+    return { data: await callDesktop(() => desktopBridge.templates.get(id)) };
+  },
+};
+
+/**
+ * A4 PDF export. Desktop-only: the browser cannot write a file without a user
+ * gesture on a download, and the existing web behaviour is left untouched.
+ */
+export const pdfApi = {
+  isSupported: isDesktop,
+
+  async exportResume(resume, template) {
+    if (!isDesktop) {
+      throw new Error("PDF export is available in the desktop app");
+    }
+    return callDesktop(() =>
+      desktopBridge.resumes.exportPdf({ resume, template }),
+    );
+  },
+};
+
+/**
+ * The hidden print window's half of the export handshake. The editor never
+ * calls these; main rejects them from any frame that is not a print window.
+ */
+export const printApi = {
+  async getJob(jobId) {
+    if (!isDesktop) {
+      throw new Error("Print jobs are only available in the desktop app");
+    }
+    return callDesktop(() => desktopBridge.print.getJob(jobId));
+  },
+
+  async ready(jobId) {
+    if (!isDesktop) return { acknowledged: false };
+    return callDesktop(() => desktopBridge.print.ready(jobId));
+  },
+};
+
+export const resumeApi = {
+  async getResumes() {
+    if (!isDesktop) return webResumeApi.getResumes();
+    return { data: await callDesktop(() => desktopBridge.resumes.list()) };
+  },
+
+  async getResumeById(id) {
+    if (!isDesktop) return webResumeApi.getResumeById(id);
+    return { data: await callDesktop(() => desktopBridge.resumes.get(id)) };
+  },
+
+  async createResume(payload) {
+    if (!isDesktop) return webResumeApi.createResume(payload);
+    return { data: await callDesktop(() => desktopBridge.resumes.create(payload)) };
+  },
+
+  async updateResume(id, payload) {
+    if (!isDesktop) return webResumeApi.updateResume(id, payload);
+    return { data: await callDesktop(() => desktopBridge.resumes.update(id, payload)) };
+  },
+
+  async deleteResume(id) {
+    if (!isDesktop) return webResumeApi.deleteResume(id);
+    return { data: await callDesktop(() => desktopBridge.resumes.remove(id)) };
+  },
+};
+
+export const careerApi = {
+  async getJobs(filters = {}) {
+    if (!isDesktop) return webCareerApi.getJobs(filters);
+    return { data: await callDesktop(() => desktopBridge.career.jobs(filters)) };
+  },
+
+  async analyseResume(resume) {
+    if (!isDesktop) return webCareerApi.analyseResume(resume);
+    return { data: await callDesktop(() => desktopBridge.career.analyse(resume)) };
+  },
+
+  async analyseFile(file) {
+    if (!isDesktop) return webCareerApi.analyseFile(file);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    return {
+      data: await callDesktop(() =>
+        desktopBridge.career.analyseFile({
+          name: file.name,
+          type: file.type,
+          bytes,
+        }),
+      ),
+    };
+  },
+};

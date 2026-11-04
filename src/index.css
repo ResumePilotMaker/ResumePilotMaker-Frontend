@@ -1,0 +1,50 @@
+/*
+ * Styles for the print-only route (`/print/:id`), which is what Electron's
+ * hidden window captures with `printToPDF`.
+ *
+ * A sheet is 210 x 297 mm - A4 at the 96 dpi CSS pixel Chromium lays out at.
+ * On screen it is centred on a neutral background so it can be inspected; in
+ * print the page box already provides the size, so the sheet stops imposing
+ * one (an exact 210 mm block can otherwise round one pixel past the page box
+ * and produce a blank trailing page).
+ */
+.a4-page {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  background: #fff;
+}
+
+/* ResumePreview ships preview chrome (max width, drop shadow). A sheet has no
+   room for either: the width must be the page, and a shadow would print as a
+   grey edge because backgrounds are captured. */
+.a4-page > article {
+  max-width: none;
+  box-shadow: none;
+}
+
+@media screen {
+  .print-page {
+    min-height: 100vh;
+    padding: 24px 0;
+    background: #f1f5f9;
+  }
+
+  .a4-page {
+    box-shadow: 0 10px 30px rgb(15 23 42 / 0.12);
+  }
+}
+
+@media print {
+  .print-page {
+    padding: 0;
+    background: #fff;
+  }
+
+  .a4-page {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    box-shadow: none;
+  }
+}

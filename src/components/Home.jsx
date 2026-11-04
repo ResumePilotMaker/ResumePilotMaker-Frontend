@@ -9,6 +9,7 @@ import {
   FaRocket,
   FaStar,
 } from "react-icons/fa";
+import { Button, Card } from "./common/ui";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -37,15 +38,14 @@ const Home = () => {
 
         {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row gap-4">
-          <button
+          <Button
+            type="button"
             onClick={handleCreateNew}
-            className="flex items-center gap-2 px-6 md:px-8 py-3 rounded-xl font-bold text-sm md:text-base
-            bg-blue-600 text-white shadow-lg shadow-blue-200 hover:bg-blue-700 
-            transition-all duration-200"
+            className="px-6 py-3 text-sm md:px-8 md:text-base"
           >
             <FaEdit className="text-lg" />
             Create New Resume
-          </button>
+          </Button>
 
           <Link
             to="/templates"
@@ -60,7 +60,7 @@ const Home = () => {
         <div className="flex flex-wrap justify-center gap-4 md:gap-8 pt-4 text-sm text-slate-500">
           <div className="flex items-center gap-2">
             <FaCheckCircle className="text-green-500" />
-            <span>10+ Templates</span>
+            <span>Professional templates</span>
           </div>
           <div className="flex items-center gap-2">
             <FaCheckCircle className="text-green-500" />
@@ -78,17 +78,17 @@ const Home = () => {
 
           {/* Features Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full pt-8">
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+          <Card className="p-6">
             <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mb-4">
               <FaFileAlt className="text-2xl text-blue-600" />
             </div>
             <h3 className="font-bold text-slate-800">Professional Templates</h3>
             <p className="text-sm text-slate-600 mt-1">
-              Choose from dozens of professionally designed templates
+              Choose a clean, role-focused design for your next application
             </p>
-          </div>
+          </Card>
 
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+          <Card className="p-6">
             <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center mb-4">
               <FaEdit className="text-2xl text-emerald-600" />
             </div>
@@ -96,23 +96,23 @@ const Home = () => {
             <p className="text-sm text-slate-600 mt-1">
               Edit your resume in real-time with our intuitive editor
             </p>
-          </div>
+          </Card>
 
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+          <Card className="p-6">
             <div className="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center mb-4">
               <FaDownload className="text-2xl text-purple-600" />
-            </div>
+              </div>
             <h3 className="font-bold text-slate-800">Export PDF</h3>
             <p className="text-sm text-slate-600 mt-1">
               Download your resume as a professional PDF file
             </p>
-          </div>
+            </Card>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 w-full max-w-4xl mt-12 md:mt-16">
           <div className="bg-white p-4 md:p-6 rounded-xl border border-slate-200 shadow-sm text-center">
             <div className="text-2xl md:text-3xl font-black text-blue-600">
-              10+
+              Multiple
             </div>
             <div className="text-xs md:text-xs text-slate-500 mt-1">
               Templates
@@ -121,27 +121,27 @@ const Home = () => {
 
           <div className="bg-white p-4 md:p-6 rounded-xl border border-slate-200 shadow-sm text-center">
             <div className="text-2xl md:text-3xl font-black text-indigo-600">
-              100%
+              Live
             </div>
             <div className="text-xs md:text-xs text-slate-500 mt-1">
-              Free to Use
+              Resume
             </div>
           </div>
 
           <div className="bg-white p-4 md:p-6 rounded-xl border border-slate-200 shadow-sm text-center">
             <div className="text-2xl md:text-3xl font-black text-purple-600">
-              Instant
+              PDF
             </div>
             <div className="text-xs md:text-xs text-slate-500 mt-1">
-              Download
+              Export
             </div>
           </div>
 
           <div className="bg-white p-4 md:p-6 rounded-xl border border-slate-200 shadow-sm text-center">
             <div className="text-2xl md:text-3xl font-black text-emerald-600">
-              24/7
+              Web +
             </div>
-            <div className="text-xs md:text-xs text-slate-500 mt-1">Access</div>
+            <div className="text-xs md:text-xs text-slate-500 mt-1">Desktop</div>
           </div>
         </div>
 
@@ -158,8 +158,8 @@ const Home = () => {
             Ready to build your professional resume?
           </h2>
           <p className="text-slate-500 text-sm md:text-base mb-5 md:mb-6 max-w-md mx-auto">
-            Join thousands of professionals who have created stunning resumes with
-            ResumeForge.
+            Turn your experience into a clear, professional resume that is ready
+            to share.
           </p>
 
           <button
