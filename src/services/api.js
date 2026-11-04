@@ -51,10 +51,17 @@ export const templateApi = {
 export const careerApi = {
   getJobs: (filters = {}) =>
     api.get("/career/jobs", { params: filters }),
-  analyseResume: (resume) => api.post("/career/analyse", { resume }),
-  analyseFile: (file) => {
+  analyseResume: (resume, domain) =>
+    api.post("/career/analyse", {
+      resume,
+      ...(domain && domain !== "All" ? { domain } : {}),
+    }),
+  analyseFile: (file, domain) => {
     const formData = new FormData();
     formData.append("resume", file);
+    if (domain && domain !== "All") {
+      formData.append("domain", domain);
+    }
     return api.post("/career/analyse-file", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });

@@ -180,13 +180,19 @@ export const careerApi = {
     return { data: await callDesktop(() => desktopBridge.career.jobs(filters)) };
   },
 
-  async analyseResume(resume) {
-    if (!isDesktop) return webCareerApi.analyseResume(resume);
-    return { data: await callDesktop(() => desktopBridge.career.analyse(resume)) };
+  async analyseResume(resume, domain) {
+    if (!isDesktop) return webCareerApi.analyseResume(resume, domain);
+    return {
+      data: await callDesktop(() =>
+        desktopBridge.career.analyse(
+          domain && domain !== "All" ? { ...resume, __domain: domain } : resume,
+        ),
+      ),
+    };
   },
 
-  async analyseFile(file) {
-    if (!isDesktop) return webCareerApi.analyseFile(file);
+  async analyseFile(file, domain) {
+    if (!isDesktop) return webCareerApi.analyseFile(file, domain);
     const bytes = new Uint8Array(await file.arrayBuffer());
     return {
       data: await callDesktop(() =>
@@ -194,6 +200,7 @@ export const careerApi = {
           name: file.name,
           type: file.type,
           bytes,
+          domain,
         }),
       ),
     };
