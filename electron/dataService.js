@@ -102,18 +102,46 @@ export const createDataService = ({ apiOrigin, requestJson, store }) => {
             if (value) query.set(key, String(value));
           }
           const suffix = query.toString() ? `?${query.toString()}` : "";
-          return authorized(`/api/career/jobs${suffix}`);
+          const token = await store.load();
+          return requestJson(`${apiOrigin}/api/career/jobs${suffix}`, {
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+          });
         },
-        analyse: async (resume) =>
-          authorized("/api/career/analyse", {
+        analyse: async (resume) => {
+          const domain =
+            resume && typeof resume === "object" && typeof resume.__domain === "string"
+              ? resume.__domain
+              : undefined;
+          const cleanResume =
+            resume && typeof resume === "object" && !Array.isArray(resume)
+              ? Object.fromEntries(
+                  Object.entries(resume).filter(([key]) => key !== "__domain"),
+                )
+              : resume;
+          const token = await store.load();
+          return requestJson(`${apiOrigin}/api/career/analyse`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: serializeResume({ resume }),
-          }),
+            headers: {
+              "Content-Type": "application/json",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: serializeResume({
+              resume: cleanResume,
+              ...(domain ? { domain } : {}),
+            }),
+          });
+        },
       analyseFile: async (file) => {
+          const inferredType =
+            file?.type ||
+            (/\.pdf$/i.test(file?.name || "")
+              ? "application/pdf"
+              : /\.docx$/i.test(file?.name || "")
+                ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                : "");
           if (
             !file ||
-            !ALLOWED_UPLOAD_TYPES.has(file.type) ||
+            !ALLOWED_UPLOAD_TYPES.has(inferredType) ||
             typeof file.name !== "string" ||
             !(file.bytes instanceof Uint8Array)
           ) {
@@ -123,16 +151,14 @@ export const createDataService = ({ apiOrigin, requestJson, store }) => {
             throw new Error("Uploaded file is too large");
           }
           const token = await store.load();
-          if (!token) {
-            const error = new Error("Not authenticated");
-            error.status = 401;
-            throw error;
-          }
           const form = new FormData();
-          form.append("resume", new Blob([file.bytes], { type: file.type }), file.name);
+          form.append("resume", new Blob([file.bytes], { type: inferredType }), file.name);
+          if (typeof file.domain === "string" && file.domain && file.domain !== "All") {
+            form.append("domain", file.domain);
+          }
           return requestJson(`${apiOrigin}/api/career/analyse-file`, {
             method: "POST",
-            headers: { Authorization: "Bearer " + token },
+            headers: token ? { Authorization: "Bearer " + token } : undefined,
             body: form,
           });
       },

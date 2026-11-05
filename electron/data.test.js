@@ -100,3 +100,31 @@ test("resume payloads must be objects and stay under the body limit", async () =
   );
   assert.equal(requests.length, 0);
 });
+
+test("career jobs, analyse, and analyseFile forward domain and file payloads", async () => {
+  const { service, requests } = setup();
+
+  await service.career.jobs({ domain: "Data & Analytics", q: "Python" });
+  assert.equal(
+    requests[0].url,
+    "http://localhost:3000/api/career/jobs?domain=Data+%26+Analytics&q=Python",
+  );
+
+  await service.career.analyse({ summary: "Pandas, SQL", __domain: "Data & Analytics" });
+  assert.equal(requests[1].url, "http://localhost:3000/api/career/analyse");
+  assert.deepEqual(JSON.parse(requests[1].options.body), {
+    resume: { summary: "Pandas, SQL" },
+    domain: "Data & Analytics",
+  });
+
+  await service.career.analyseFile({
+    name: "cv.pdf",
+    type: "",
+    bytes: new Uint8Array([0x25, 0x50, 0x44, 0x46]),
+    domain: "Finance",
+  });
+  assert.equal(requests[2].url, "http://localhost:3000/api/career/analyse-file");
+  assert.equal(requests[2].options.method, "POST");
+  assert.ok(requests[2].options.body instanceof FormData);
+  assert.equal(requests[2].options.body.get("domain"), "Finance");
+});
