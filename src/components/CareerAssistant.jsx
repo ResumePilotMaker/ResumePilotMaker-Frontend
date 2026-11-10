@@ -294,9 +294,20 @@ const CareerAssistant = () => {
               <div className="flex items-center justify-between text-xs font-semibold text-blue-700">
                 <span>Detected Domain</span>
                 <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-blue-800">
-                  {detectedDomain || "Software Engineering"}
+                  {detectedDomain || "Not detected"}
                 </span>
               </div>
+              {detectedDomain && analysis?.domain_confidence?.level && (
+                <p className="mt-1 text-right text-[11px] text-blue-600">
+                  {analysis.domain_confidence.level} confidence
+                </p>
+              )}
+              {!detectedDomain && (
+                <p className="mt-2 text-xs text-amber-700">
+                  Not enough evidence in this CV to identify a domain. Pick a Target
+                  Domain above to see your skill gaps.
+                </p>
+              )}
               {domain !== "All" && domain !== detectedDomain && (
                 <div className="mt-2 flex items-center justify-between text-xs font-semibold text-indigo-700">
                   <span>Filtered Domain</span>
@@ -322,6 +333,11 @@ const CareerAssistant = () => {
               ) : (
                 <p className="mt-1 text-xs text-slate-500">
                   No dictionary skills matched in the uploaded document.
+                </p>
+              )}
+              {(analysis?.inferred_skills || []).length > 0 && (
+                <p className="mt-2 text-[11px] text-slate-500">
+                  Implied by your skills: {analysis.inferred_skills.join(", ")}
                 </p>
               )}
             </div>
@@ -571,33 +587,95 @@ const CareerAssistant = () => {
                 </StatusMessage>
               )}
 
+              {(analysis?.domain_skill_analysis || analysis?.domainSkillAnalysis) && (
+                <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                      domain_skill Proficiency Matrix ({activeDomainLabel})
+                    </h3>
+                    <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-bold text-blue-800">
+                      {(analysis.domain_skill_analysis || analysis.domainSkillAnalysis)
+                        .domain_readiness_score ?? 0}
+                      % Domain Readiness
+                    </span>
+                  </div>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                    {["High", "Medium", "Low"].map((level) => {
+                      const bucket =
+                        (analysis.domain_skill_analysis || analysis.domainSkillAnalysis)
+                          .proficiency_breakdown?.[level] || {
+                          total: 0,
+                          matched: 0,
+                          missing: 0,
+                        };
+                      const badgeTone =
+                        level === "High"
+                          ? "border-rose-200 bg-rose-50/60 text-rose-800"
+                          : level === "Medium"
+                            ? "border-amber-200 bg-amber-50/60 text-amber-800"
+                            : "border-blue-200 bg-blue-50/60 text-blue-800";
+                      return (
+                        <div
+                          key={level}
+                          className={`rounded-lg border p-2.5 text-xs ${badgeTone}`}
+                        >
+                          <div className="flex items-center justify-between font-bold">
+                            <span>{level} Proficiency</span>
+                            <span>
+                              {bucket.matched}/{bucket.total}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[11px] opacity-80">
+                            {bucket.missing === 0
+                              ? "All required skills matched"
+                              : `${bucket.missing} skill${bucket.missing === 1 ? "" : "s"} missing`}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               <div className="mt-5">
                 <h3 className="text-xs font-bold uppercase tracking-wide text-slate-400">
                   Domain Priority Skill Gaps ({activeDomainLabel})
                 </h3>
                 <div className="mt-3 space-y-4">
-                  {(analysis?.skillGaps || mockSkillGaps).map((gap) => (
-                    <div key={gap.skill} className="rounded-xl border border-slate-100 p-3.5">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="font-semibold text-slate-800">{gap.skill}</span>
-                        <span
-                          className={`text-xs font-bold ${
-                            gap.priority === "High" ? "text-rose-600" : "text-amber-600"
-                          }`}
-                        >
-                          {gap.priority} priority
-                        </span>
+                  {(analysis?.skillGaps || mockSkillGaps).map((gap) => {
+                    const level = gap.proficiency_level || gap.priority || "Medium";
+                    const levelClass =
+                      level === "High"
+                        ? "bg-rose-50 text-rose-700 border-rose-200"
+                        : level === "Medium"
+                          ? "bg-amber-50 text-amber-700 border-amber-200"
+                          : "bg-blue-50 text-blue-700 border-blue-200";
+                    return (
+                      <div key={gap.skill} className="rounded-xl border border-slate-100 p-3.5">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="font-semibold text-slate-800">{gap.skill}</span>
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${levelClass}`}
+                          >
+                            {level} proficiency
+                          </span>
+                        </div>
+                        <div className="mt-2 h-2 rounded-full bg-slate-100">
+                          <div
+                            className="h-full rounded-full bg-blue-500"
+                            style={{ width: `${gap.progress}%` }}
+                          />
+                        </div>
+                        <p className="mt-1.5 text-xs text-slate-500">{gap.reason}</p>
                       </div>
-                      <div className="mt-2 h-2 rounded-full bg-slate-100">
-                        <div
-                          className="h-full rounded-full bg-blue-500"
-                          style={{ width: `${gap.progress}%` }}
-                        />
-                      </div>
-                      <p className="mt-1.5 text-xs text-slate-500">{gap.reason}</p>
-                    </div>
-                  ))}
-                  {analysis && (analysis.skillGaps || []).length === 0 && (
+                    );
+                  })}
+                  {analysis && !analysis.selected_domain && (
+                    <p className="text-xs text-slate-500">
+                      Select a target domain to compute skill gaps for this CV.
+                    </p>
+                  )}
+                  {analysis && analysis.selected_domain && (analysis.skillGaps || []).length === 0 && (
                     <p className="py-4 text-sm text-emerald-700">
                       Your CV covers all required skills for the active circulars in this domain!
                     </p>
