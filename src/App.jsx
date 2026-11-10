@@ -1,4 +1,5 @@
 import "./App.css";
+import { Suspense, lazy } from "react";
 import {
   BrowserRouter,
   HashRouter,
@@ -21,6 +22,28 @@ import { ResumeProvider } from "./contex/ResumeContex";
 import Footer from "./components/Footer";
 import Dashboard from "./components/Dashboard";
 import CareerAssistant from "./components/CareerAssistant";
+import RequireAuth from "./components/routing/RequireAuth";
+import { Spinner } from "./components/common/feedback";
+import { PERMISSIONS } from "./utils/roles";
+
+// Account and admin screens are code-split: most visitors never open them, so
+// they should not pay for them in the main bundle.
+const AccountPage = lazy(() => import("./features/account/AccountPage"));
+const ForgotPasswordPage = lazy(() => import("./features/account/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("./features/account/ResetPasswordPage"));
+const ConfirmEmailPage = lazy(() => import("./features/account/ConfirmEmailPage"));
+const AdminLayout = lazy(() => import("./features/admin/AdminLayout"));
+const AdminOverview = lazy(() => import("./features/admin/AdminOverview"));
+const TemplatesAdmin = lazy(() => import("./features/admin/TemplatesAdmin"));
+const DomainsAdmin = lazy(() => import("./features/admin/DomainsAdmin"));
+const JobsAdmin = lazy(() => import("./features/admin/JobsAdmin"));
+const UsersAdmin = lazy(() => import("./features/admin/UsersAdmin"));
+
+const PageFallback = () => (
+  <div className="flex min-h-[50vh] items-center justify-center">
+    <Spinner label="Loading…" />
+  </div>
+);
 
 // The packaged desktop app is served from file://, where the History API
 // resolves app paths against the drive root ("file:///C:/editor/new"). A
@@ -37,7 +60,9 @@ const MainLayout = () => (
     <div className="min-h-screen bg-slate-50">
       <Navbar />
       <HotToast />
-      <Outlet />
+      <Suspense fallback={<PageFallback />}>
+        <Outlet />
+      </Suspense>
     </div>
     <Footer />
   </ResumeProvider>
@@ -61,6 +86,25 @@ function App() {
           <Route path="/editor" element={<Navigate to="/editor/new" replace />} />
           <Route path="/editor/:id" element={<Editor />} />
           <Route path="/my-resumes" element={<MyResumes />} />
+
+          {/* Public account flows (targets of the links the API emails). */}
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/confirm-email" element={<ConfirmEmailPage />} />
+
+          {/* Signed-in user. */}
+          <Route element={<RequireAuth />}>
+            <Route path="/profile" element={<AccountPage />} />
+          </Route>
+
+          {/* Admin console: admin + super admin; Users is super-admin only. */}
+          <Route path="/admin" element={<RequireAuth permission={PERMISSIONS.ADMIN_CONSOLE}><AdminLayout /></RequireAuth>}>
+            <Route index element={<AdminOverview />} />
+            <Route path="templates" element={<TemplatesAdmin />} />
+            <Route path="domains" element={<DomainsAdmin />} />
+            <Route path="jobs" element={<JobsAdmin />} />
+            <Route path="users" element={<RequireAuth permission={PERMISSIONS.MANAGE_USERS}><UsersAdmin /></RequireAuth>} />
+          </Route>
           <Route path="/not-found" element={<NotFound />} />
           {/* Must stay last: a leading "/*" would shadow every route above
               it and send all navigation to the not-found page. */}

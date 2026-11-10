@@ -53,6 +53,37 @@ const desktopApi = {
     analyse: (resume) => ipcRenderer.invoke("career:analyse", resume),
     analyseFile: (file) => ipcRenderer.invoke("career:analyse-file", file),
   },
+  // Account (current user) and public password/email flows. A password
+  // change returns a new JWT to main, which stores it; it never comes back here.
+  account: {
+    getProfile: () => ipcRenderer.invoke("account:get-profile"),
+    updateProfile: (changes) => ipcRenderer.invoke("account:update-profile", changes),
+    changePassword: (payload) => ipcRenderer.invoke("account:change-password", payload),
+    requestEmailChange: (payload) => ipcRenderer.invoke("account:request-email-change", payload),
+    confirmEmailChange: (token) => ipcRenderer.invoke("account:confirm-email-change", token),
+    forgotPassword: (email) => ipcRenderer.invoke("account:forgot-password", email),
+    resetPassword: (payload) => ipcRenderer.invoke("account:reset-password", payload),
+  },
+  // Admin console. Must match ACCOUNT_ADMIN_CHANNELS in accountAdminService.js.
+  admin: {
+    listTemplates: () => ipcRenderer.invoke("admin:list-templates"),
+    createTemplate: (payload) => ipcRenderer.invoke("admin:create-template", payload),
+    updateTemplate: (id, changes) => ipcRenderer.invoke("admin:update-template", id, changes),
+    listDomains: () => ipcRenderer.invoke("admin:list-domains"),
+    getDomain: (name) => ipcRenderer.invoke("admin:get-domain", name),
+    createDomain: (payload) => ipcRenderer.invoke("admin:create-domain", payload),
+    renameDomain: (name, newName) => ipcRenderer.invoke("admin:rename-domain", name, newName),
+    addDomainSkills: (name, skills) => ipcRenderer.invoke("admin:add-domain-skills", name, skills),
+    updateDomainSkill: (id, changes) => ipcRenderer.invoke("admin:update-domain-skill", id, changes),
+    listJobs: (params) => ipcRenderer.invoke("admin:list-jobs", params),
+    getJob: (id) => ipcRenderer.invoke("admin:get-job", id),
+    createJob: (payload) => ipcRenderer.invoke("admin:create-job", payload),
+    updateJob: (id, changes) => ipcRenderer.invoke("admin:update-job", id, changes),
+    listUsers: (params) => ipcRenderer.invoke("admin:list-users", params),
+    getUser: (id) => ipcRenderer.invoke("admin:get-user", id),
+    setUserRole: (id, role) => ipcRenderer.invoke("admin:set-user-role", id, role),
+    deleteUser: (id) => ipcRenderer.invoke("admin:delete-user", id),
+  },
   print: {
     // Only the hidden print window calls these two. Main rejects them from any
     // other frame, so they are useless to the editor itself.

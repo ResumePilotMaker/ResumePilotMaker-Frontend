@@ -215,20 +215,33 @@ export const ResumeProvider = ({ children }) => {
     },
     [fetchResumes, fetchTemplates],
   );
+  // Forgets the session in this client only. Used directly when the server
+  // has already invalidated it (e.g. after a password reset).
+  const clearSession = useCallback(() => {
+    localStorage.removeItem("token");
+    setIsAuthenticated(false);
+    setUser(null);
+    setResumes([]);
+    setCurrentResume(null);
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
-      localStorage.removeItem("token");
-      setIsAuthenticated(false);
-      setUser(null);
-      setResumes([]);
-      setCurrentResume(null);
       toast.success("Logout successful");
     } catch (error) {
-      setError(error);
-      toast.error("Failed to logout");
+      // A 401 means the server already considers this session over (expired
+      // or revoked by a password change): that is still a successful logout.
+      if (error?.response?.status !== 401) {
+        setError(error);
+        toast.error("Signed out on this device, but the server could not be reached");
+      }
+    } finally {
+      // Always drop the local session. Previously a failed request left the
+      // UI signed in with a dead token.
+      clearSession();
     }
-  }, []);
+  }, [clearSession]);
 
   const fetchTemplate = useCallback(async (templateId) => {
     setLoading(true);
@@ -387,6 +400,7 @@ export const ResumeProvider = ({ children }) => {
       register,
       login,
       logout,
+      clearSession,
       getCurrentUser,
       fetchTemplates,
       fetchTemplate,
@@ -410,6 +424,7 @@ export const ResumeProvider = ({ children }) => {
       register,
       login,
       logout,
+      clearSession,
       getCurrentUser,
       fetchTemplates,
       fetchTemplate,
