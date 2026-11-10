@@ -68,4 +68,44 @@ export const careerApi = {
   },
 };
 
+/*
+ * Account (signed-in user) and public password/email flows.
+ * Snake_case bodies match the API contract (see backend docs/API.md).
+ */
+export const accountApi = {
+  getProfile: () => api.get('/users/me'),
+  updateProfile: (changes) => api.put('/users/me', changes),
+  changePassword: (payload) => api.put('/users/me/password', payload),
+  requestEmailChange: (payload) => api.post('/users/me/email', payload),
+  confirmEmailChange: (token) => api.post('/users/email/confirm', { token }),
+  forgotPassword: (email) => api.post('/auth/password/forgot', { email }),
+  resetPassword: (payload) => api.post('/auth/password/reset', payload),
+};
+
+const enc = encodeURIComponent;
+
+/* Admin (admin + super admin) and super-admin user management. */
+export const adminApi = {
+  listTemplates: () => api.get('/admin/templates'),
+  createTemplate: (payload) => api.post('/admin/templates', payload),
+  updateTemplate: (id, changes) => api.put(`/admin/templates/${enc(id)}`, changes),
+
+  listDomains: () => api.get('/admin/domains'),
+  getDomain: (name) => api.get(`/admin/domains/${enc(name)}`),
+  createDomain: (payload) => api.post('/admin/domains', payload),
+  renameDomain: (name, newName) => api.put(`/admin/domains/${enc(name)}`, { domain_name: newName }),
+  addDomainSkills: (name, skills) => api.post(`/admin/domains/${enc(name)}/skills`, { skills }),
+  updateDomainSkill: (id, changes) => api.put(`/admin/domain-skills/${enc(id)}`, changes),
+
+  listJobs: (params = {}) => api.get('/admin/jobs', { params }),
+  getJob: (id) => api.get(`/admin/jobs/${enc(id)}`),
+  createJob: (payload) => api.post('/admin/jobs', payload),
+  updateJob: (id, changes) => api.put(`/admin/jobs/${enc(id)}`, changes),
+
+  listUsers: (params = {}) => api.get('/admin/users', { params }),
+  getUser: (id) => api.get(`/admin/users/${enc(id)}`),
+  setUserRole: (id, role) => api.patch(`/admin/users/${enc(id)}/role`, { role }),
+  deleteUser: (id) => api.delete(`/admin/users/${enc(id)}`),
+};
+
 export default api;

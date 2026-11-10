@@ -16,7 +16,7 @@
     "icon": "node scripts/make-icon.mjs",
     "pack:win": "npm run build:desktop && electron-builder --win --dir",
     "dist:win": "npm run build:desktop && electron-builder --win nsis",
-    "test:desktop": "node --test electron/urlPolicy.test.js electron/apiClient.test.js electron/appConfig.test.js electron/auth.test.js electron/data.test.js electron/pdf.test.js"
+    "test:desktop": "node --test electron/urlPolicy.test.js electron/apiClient.test.js electron/appConfig.test.js electron/auth.test.js electron/data.test.js electron/pdf.test.js electron/accountAdmin.test.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

@@ -6,16 +6,14 @@ import {
   FaFileAlt,
   FaHome,
   FaPalette,
-  FaSignOutAlt,
   FaUser,
-  FaUserCircle,
   FaUserPlus,
   FaBars,
   FaTimes,
   FaChartLine,
   FaBriefcase,
 } from "react-icons/fa";
-import { Button } from "./common/ui";
+import UserMenu from "./UserMenu";
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -31,7 +29,7 @@ const Navbar = () => {
   return (
     <nav className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link to="/" onClick={closeMenu} className="flex items-center gap-3">
+        <Link to="/" onClick={closeMenu} title="Home" aria-label="Home" className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-blue-600 to-indigo-600 shadow-md">
             <span className="text-white font-black text-xl">RP</span>
           </div>
@@ -56,27 +54,27 @@ const Navbar = () => {
           <Link to="/" onClick={closeMenu}>
             <span className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
               <FaHome className="text-lg" />
-              <span className="hidden sm:inline">Home</span>
+              <span className="md:hidden lg:inline">Home</span>
             </span>
           </Link>
-          <Link to="/templates" onClick={closeMenu}>
+          <Link to="/templates" onClick={closeMenu} title="Templates" aria-label="Templates">
             <span className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
               <FaPalette className="text-lg" />
-              <span className="hidden sm:inline">Templates</span>
+              <span className="md:hidden lg:inline">Templates</span>
             </span>
           </Link>
           {isAuthenticated && (
             <>
-              <Link to="/dashboard" onClick={closeMenu}>
+              <Link to="/dashboard" onClick={closeMenu} title="Dashboard" aria-label="Dashboard">
                 <span className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
                   <FaChartLine className="text-lg" />
-                  <span className="hidden sm:inline">Dashboard</span>
+                  <span className="md:hidden lg:inline">Dashboard</span>
                 </span>
               </Link>
-              <Link to="/career-assistant" onClick={closeMenu}>
+              <Link to="/career-assistant" onClick={closeMenu} title="Career Assistant" aria-label="Career Assistant">
                 <span className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
                   <FaBriefcase className="text-lg" />
-                  <span className="hidden sm:inline">Career Assistant</span>
+                  <span className="md:hidden lg:inline">Career Assistant</span>
                 </span>
               </Link>
               {/* Must be the absolute "/my-resumes": the previous value was
@@ -84,57 +82,45 @@ const Navbar = () => {
                   and fell through to the not-found route. */}
               <Link
                 to="/my-resumes"
-                onClick={closeMenu}
+                onClick={closeMenu} title="My Resumes" aria-label="My Resumes"
                 className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
               >
                 <FaFileAlt className="text-lg" />
-                <span className="hidden sm:inline">My Resumes</span>
+                <span className="md:hidden lg:inline">My Resumes</span>
               </Link>
               {/* No ?template= here, so the editor falls back to the default
                   design; the picker in the editor can change it afterwards. */}
               <Link
                 to="/editor/new"
-                onClick={closeMenu}
+                onClick={closeMenu} title="New Resume" aria-label="New Resume"
                 className="flex items-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
               >
                 <FaEdit className="text-lg" />
-                <span className="hidden sm:inline">New Resume</span>
+                <span className="md:hidden lg:inline">New Resume</span>
               </Link>
             </>
           )}
           {isAuthenticated ? (
             <div className="flex items-center gap-2 md:border-l md:border-slate-200 md:pl-2">
-              <div className="flex items-center gap-2 text-slate-600">
-                <FaUserCircle className="text-lg" />
-                <span className="hidden md:inline text-sm font-medium">
-                  {user?.name || "User"}
-                </span>
-              </div>
-              <Button
-                variant="ghost"
-                onClick={handleLogout}
-              >
-                <FaSignOutAlt className="text-lg" />
-                <span className="hidden sm:inline">Logout</span>
-              </Button>
+              <UserMenu user={user} onLogout={handleLogout} onNavigate={closeMenu} />
             </div>
           ) : (
             <>
               <Link
                 to="/login"
-                onClick={closeMenu}
+                onClick={closeMenu} title="Login" aria-label="Login"
                 className="flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
               >
                 <FaUser className="text-lg" />
-                <span className="hidden sm:inline">Login</span>
+                <span className="md:hidden lg:inline">Login</span>
               </Link>
               <Link
                 to="/register"
-                onClick={closeMenu}
+                onClick={closeMenu} title="Register" aria-label="Register"
                 className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
               >
                 <FaUserPlus className="text-lg" />
-                <span className="hidden sm:inline">Register</span>
+                <span className="md:hidden lg:inline">Register</span>
               </Link>
             </>
           )}

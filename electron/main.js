@@ -7,6 +7,10 @@ import { fetchHealth, requestJson, resolveApiOrigin } from "./apiClient.js";
 import { createAuthService } from "./authService.js";
 import { createTokenStore } from "./authStore.js";
 import { createDataService } from "./dataService.js";
+import {
+  ACCOUNT_ADMIN_CHANNELS,
+  createAccountAdminService,
+} from "./accountAdminService.js";
 import { createPdfService, createPrintJobStore } from "./pdfService.js";
 import {
   CONFIG_FILE_NAME,
@@ -109,6 +113,7 @@ const createBackend = () => {
   return {
     auth: createAuthService({ apiOrigin: API_ORIGIN, requestJson, store }),
     data: createDataService({ apiOrigin: API_ORIGIN, requestJson, store }),
+    accountAdmin: createAccountAdminService({ apiOrigin: API_ORIGIN, requestJson, store }),
   };
 };
 
@@ -118,7 +123,7 @@ const createBackend = () => {
  * capability must be a code change that a reviewer can see.
  */
 const registerIpcHandlers = () => {
-  const { auth, data } = createBackend();
+  const { auth, data, accountAdmin } = createBackend();
   const pdf = createPdfService({
     jobs: printJobs,
     renderPdf,
@@ -225,6 +230,16 @@ const registerIpcHandlers = () => {
     assertTrustedFrame(event);
     return data.career.analyseFile(file);
   });
+
+  // Account + admin: one handler per entry of the explicit channel table in
+  // accountAdminService.js (no wildcard channel). The API still enforces
+  // roles; these handlers only carry the call and the stored token.
+  for (const [channel, [group, method]] of Object.entries(ACCOUNT_ADMIN_CHANNELS)) {
+    ipcMain.handle(channel, async (event, ...args) => {
+      assertTrustedFrame(event);
+      return accountAdmin[group][method](...args);
+    });
+  }
 
   // PDF export: the renderer hands over the draft it is displaying (saved or
   // not) and gets back a plain result, never a file handle.

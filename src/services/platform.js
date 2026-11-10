@@ -5,6 +5,8 @@ import {
   resumeApi as webResumeApi,
   templateApi as webTemplateApi,
   careerApi as webCareerApi,
+  accountApi as webAccountApi,
+  adminApi as webAdminApi,
 } from "./api";
 
 /**
@@ -205,4 +207,41 @@ export const careerApi = {
       ),
     };
   },
+};
+
+/**
+ * Builds a platform-routed API object from a web implementation and the name
+ * of the matching desktop bridge group. Every method keeps the axios contract
+ * (`{ data }`), so callers are identical on both platforms.
+ */
+const routeApi = (webApi, bridgeGroup) =>
+  Object.fromEntries(
+    Object.keys(webApi).map((method) => [
+      method,
+      async (...args) => {
+        if (!isDesktop) return webApi[method](...args);
+        const bridge = desktopBridge?.[bridgeGroup]?.[method];
+        if (typeof bridge !== "function") {
+          throw new Error(`${bridgeGroup}.${method} is not available in this desktop build`);
+        }
+        return { data: await callDesktop(() => bridge(...args)) };
+      },
+    ]),
+  );
+
+/** Profile, password and email management (see services/api.js#accountApi). */
+export const accountApi = routeApi(webAccountApi, "account");
+
+/** Admin console + super-admin user management (see services/api.js#adminApi). */
+export const adminApi = routeApi(webAdminApi, "admin");
+
+/**
+ * Applies a token re-issued by the API (password change). Web keeps the token
+ * in localStorage for the request interceptor; on desktop main already stored
+ * it, so there is nothing to do in the renderer.
+ */
+export const applyReissuedToken = (token) => {
+  if (!isDesktop && typeof token === "string" && token) {
+    localStorage.setItem("token", token);
+  }
 };
