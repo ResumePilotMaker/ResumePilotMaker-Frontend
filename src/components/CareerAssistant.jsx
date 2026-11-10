@@ -294,9 +294,20 @@ const CareerAssistant = () => {
               <div className="flex items-center justify-between text-xs font-semibold text-blue-700">
                 <span>Detected Domain</span>
                 <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-blue-800">
-                  {detectedDomain || "Software Engineering"}
+                  {detectedDomain || "Not detected"}
                 </span>
               </div>
+              {detectedDomain && analysis?.domain_confidence?.level && (
+                <p className="mt-1 text-right text-[11px] text-blue-600">
+                  {analysis.domain_confidence.level} confidence
+                </p>
+              )}
+              {!detectedDomain && (
+                <p className="mt-2 text-xs text-amber-700">
+                  Not enough evidence in this CV to identify a domain. Pick a Target
+                  Domain above to see your skill gaps.
+                </p>
+              )}
               {domain !== "All" && domain !== detectedDomain && (
                 <div className="mt-2 flex items-center justify-between text-xs font-semibold text-indigo-700">
                   <span>Filtered Domain</span>
@@ -322,6 +333,11 @@ const CareerAssistant = () => {
               ) : (
                 <p className="mt-1 text-xs text-slate-500">
                   No dictionary skills matched in the uploaded document.
+                </p>
+              )}
+              {(analysis?.inferred_skills || []).length > 0 && (
+                <p className="mt-2 text-[11px] text-slate-500">
+                  Implied by your skills: {analysis.inferred_skills.join(", ")}
                 </p>
               )}
             </div>
@@ -654,7 +670,12 @@ const CareerAssistant = () => {
                       </div>
                     );
                   })}
-                  {analysis && (analysis.skillGaps || []).length === 0 && (
+                  {analysis && !analysis.selected_domain && (
+                    <p className="text-xs text-slate-500">
+                      Select a target domain to compute skill gaps for this CV.
+                    </p>
+                  )}
+                  {analysis && analysis.selected_domain && (analysis.skillGaps || []).length === 0 && (
                     <p className="py-4 text-sm text-emerald-700">
                       Your CV covers all required skills for the active circulars in this domain!
                     </p>
