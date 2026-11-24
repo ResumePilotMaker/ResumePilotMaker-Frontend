@@ -1,21 +1,19 @@
-import { useState, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { useResume } from "../contex/resumeContext";
-// The app mounts react-hot-toast's <Toaster /> (see components/common/HotToast),
-// so toasts must come from the same library to actually be rendered.
-import { toast } from "react-hot-toast";
-import {
-  FaUserPlus,
-  FaEnvelope,
-  FaLock,
-  FaUser,
-  FaEye,
-  FaEyeSlash,
-} from "react-icons/fa";
+import AuthCard from "../features/account/AuthCard";
+import { PasswordInput, TextInput } from "./common/form";
+import { Button, StatusMessage } from "./common/ui";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Register = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated, register, loading } = useResume();
+
+  const from = location.state?.from || "/dashboard";
 
   const [formData, setFormData] = useState({
     name: "",
@@ -23,374 +21,200 @@ const Register = () => {
     password: "",
     confirmPassword: "",
   });
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState({});
-  const [serverError, setServerError] = useState("");
   const [touched, setTouched] = useState({});
-  const [registerSuccess, setRegisterSuccess] = useState(false);
+  const [serverError, setServerError] = useState("");
 
-  // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/dashboard");
+      navigate(from, { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigate, from]);
 
-  const validateField = (name, value) => {
-    let error = "";
+  const validateField = (name, value, nextData = formData) => {
     switch (name) {
       case "name":
-        if (!value.trim()) error = "Name is required";
-        else if (value.trim().length < 2)
-          error = "Name must be at least 2 characters";
-        break;
+        if (!value.trim()) return "Full name is required";
+        if (value.trim().length < 2) return "Name must be at least 2 characters";
+        return "";
       case "email":
-        if (!value) error = "Email is required";
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
-          error = "Valid email is required";
-        break;
+        if (!value.trim()) return "Email is required";
+        if (!EMAIL_PATTERN.test(value.trim())) return "Enter a valid email address";
+        return "";
       case "password":
-        if (!value) error = "Password is required";
-        else if (value.length < 6)
-          error = "Password must be at least 6 characters";
-        break;
+        if (!value) return "Password is required";
+        if (value.length < 6) return "Password must be at least 6 characters";
+        return "";
       case "confirmPassword":
-        if (!value) error = "Please confirm your password";
-        else if (value !== formData.password) error = "Passwords do not match";
-        break;
+        if (!value) return "Please confirm your password";
+        if (value !== nextData.password) return "Passwords do not match";
+        return "";
       default:
-        break;
+        return "";
     }
-    return error;
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const nextData = { ...formData, [name]: value };
+    setFormData(nextData);
+    setServerError("");
 
-    if (touched[name]) {
-      const error = validateField(name, value);
-      setErrors((prev) => ({ ...prev, [name]: error }));
-    }
+    setErrors((prev) => {
+      const nextErrors = { ...prev };
+      if (touched[name]) {
+        nextErrors[name] = validateField(name, value, nextData);
+      }
+      // Keep confirmPassword in sync whenever password is edited.
+      if (name === "password" && touched.confirmPassword) {
+        nextErrors.confirmPassword = validateField(
+          "confirmPassword",
+          nextData.confirmPassword,
+          nextData,
+        );
+      }
+      return nextErrors;
+    });
   };
 
   const handleBlur = (e) => {
     const { name, value } = e.target;
     setTouched((prev) => ({ ...prev, [name]: true }));
-    const error = validateField(name, value);
-    setErrors((prev) => ({ ...prev, [name]: error }));
+    setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setServerError("");
-    setRegisterSuccess(false);
 
-    // Validate all fields
-    const newErrors = {};
     const fields = ["name", "email", "password", "confirmPassword"];
-    let hasError = false;
-
-    fields.forEach((field) => {
+    const nextErrors = {};
+    for (const field of fields) {
       const error = validateField(field, formData[field]);
-      if (error) {
-        newErrors[field] = error;
-        hasError = true;
-      }
-    });
+      if (error) nextErrors[field] = error;
+    }
 
-    setErrors(newErrors);
+    setErrors(nextErrors);
     setTouched({
       name: true,
       email: true,
       password: true,
       confirmPassword: true,
     });
+    if (Object.keys(nextErrors).length > 0) return;
 
-    if (hasError) return;
+    // ResumeContext.register() handles success/error toasts once; we only drive
+    // inline field & banner feedback here to prevent duplicate notifications.
+    const result = await register(
+      formData.name.trim(),
+      formData.email.trim(),
+      formData.password,
+    );
 
-    try {
-      // Only send the fields the API needs (confirmPassword is client-side only)
-      const result = await register(
-        formData.name,
-        formData.email,
-        formData.password
-      );
+    if (result?.success) {
+      navigate(from, { replace: true });
+      return;
+    }
 
-      console.log("Registration result:", result);
+    setServerError(result?.message || "Registration failed. Please try again.");
 
-      // Check if registration was successful
-      if (result && result.success === true) {
-        setRegisterSuccess(true);
-        toast.success(result.message || 'Registration successful!');
-        // Navigate to home after a short delay
-        setTimeout(() => {
-          navigate("/");
-        }, 1500);
-      } else {
-        // Handle errors from the result
-        const errorMessage = result?.message || "Registration failed. Please try again.";
-        setServerError(errorMessage);
-        toast.error(errorMessage);
-        
-        // If there are field-specific errors from server
-        if (result?.errors && Array.isArray(result.errors)) {
-          const fieldErrors = {};
-          result.errors.forEach(err => {
-            if (err.param) {
-              fieldErrors[err.param] = err.msg;
-            }
-          });
-          setErrors(prev => ({ ...prev, ...fieldErrors }));
+    if (Array.isArray(result?.errors)) {
+      const fieldErrors = {};
+      for (const err of result.errors) {
+        const fieldName = err?.path || err?.param;
+        if (fieldName && err?.msg) {
+          fieldErrors[fieldName] = err.msg;
         }
       }
-    } catch (err) {
-      console.error("Registration error:", err);
-      const errorMessage = err.message || "An error occurred during registration";
-      setServerError(errorMessage);
-      toast.error(errorMessage);
+      if (Object.keys(fieldErrors).length > 0) {
+        setErrors((prev) => ({ ...prev, ...fieldErrors }));
+      }
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-blue-600 to-indigo-600 shadow-md">
-            <FaUserPlus className="w-8 h-8 text-white" />
-          </div>
-          <h2 className="text-3xl font-bold text-slate-900">Create your account</h2>
-          <p className="mt-2 text-slate-500">
-            Join us and start building your resume
-          </p>
-        </div>
+    <AuthCard
+      title="Create your account"
+      subtitle="Start building A4 resumes and analyzing your CV fit."
+    >
+      {serverError && (
+        <StatusMessage tone="error" className="mb-5 text-xs">
+          {serverError}
+        </StatusMessage>
+      )}
 
-        {/* Success Message */}
-        {registerSuccess && (
-          <div role="status" className="mb-4 flex items-center rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
-            <span className="mr-2">✅</span>
-            Registration successful! Redirecting...
-          </div>
-        )}
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <TextInput
+          label="Full name"
+          type="text"
+          name="name"
+          value={formData.name}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          placeholder="Your full name"
+          autoComplete="name"
+          autoFocus
+          error={touched.name ? errors.name : ""}
+        />
 
-        {/* Server Error */}
-        {serverError && (
-          <div role="alert" className="mb-4 flex items-center rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-            <span className="mr-2">⚠️</span>
-            {serverError}
-          </div>
-        )}
+        <TextInput
+          label="Email address"
+          type="email"
+          name="email"
+          value={formData.email}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          placeholder="you@example.com"
+          autoComplete="email"
+          error={touched.email ? errors.email : ""}
+        />
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Name Field */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Full Name
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <FaUser className="text-gray-400" />
-              </div>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder="John Doe"
-                className={`w-full pl-10 pr-3 py-3 border rounded-lg focus:outline-none focus:ring-2 transition ${
-                  touched.name && errors.name
-                    ? "border-red-500 focus:ring-red-200"
-                    : "border-gray-300 focus:ring-blue-200 focus:border-blue-500"
-                }`}
-              />
-            </div>
-            {touched.name && errors.name && (
-              <p className="mt-1 text-sm text-red-500">{errors.name}</p>
-            )}
-          </div>
+        <PasswordInput
+          label="Password"
+          name="password"
+          value={formData.password}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          placeholder="At least 6 characters"
+          autoComplete="new-password"
+          showStrength
+          strengthHint="Minimum 6 characters"
+          error={touched.password ? errors.password : ""}
+        />
 
-          {/* Email Field */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email Address
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <FaEnvelope className="text-gray-400" />
-              </div>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder="you@example.com"
-                className={`w-full pl-10 pr-3 py-3 border rounded-lg focus:outline-none focus:ring-2 transition ${
-                  touched.email && errors.email
-                    ? "border-red-500 focus:ring-red-200"
-                    : "border-gray-300 focus:ring-blue-200 focus:border-blue-500"
-                }`}
-              />
-            </div>
-            {touched.email && errors.email && (
-              <p className="mt-1 text-sm text-red-500">{errors.email}</p>
-            )}
-          </div>
+        <PasswordInput
+          label="Confirm password"
+          name="confirmPassword"
+          value={formData.confirmPassword}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          placeholder="Re-enter your password"
+          autoComplete="new-password"
+          error={touched.confirmPassword ? errors.confirmPassword : ""}
+        />
 
-          {/* Password Field */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <FaLock className="text-gray-400" />
-              </div>
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder="Min 6 characters"
-                className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:outline-none focus:ring-2 transition ${
-                  touched.password && errors.password
-                    ? "border-red-500 focus:ring-red-200"
-                    : "border-gray-300 focus:ring-blue-200 focus:border-blue-500"
-                }`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
-              >
-                {showPassword ? <FaEyeSlash /> : <FaEye />}
-              </button>
-            </div>
-            {touched.password && errors.password && (
-              <p className="mt-1 text-sm text-red-500">{errors.password}</p>
-            )}
-            {formData.password.length > 0 && formData.password.length < 6 && (
-              <p className="mt-1 text-sm text-yellow-500">
-                Password strength: Weak (min 6 characters)
-              </p>
-            )}
-            {formData.password.length >= 6 && (
-              <p className="mt-1 text-sm text-green-500">
-                ✅ Password looks good!
-              </p>
-            )}
-          </div>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={loading}
+          className="mt-1 w-full"
+        >
+          {loading ? "Creating account..." : "Create free account"}
+          {!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+        </Button>
+      </form>
 
-          {/* Confirm Password Field */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Confirm Password
-            </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <FaLock className="text-gray-400" />
-              </div>
-              <input
-                type={showConfirmPassword ? "text" : "password"}
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder="Confirm your password"
-                className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:outline-none focus:ring-2 transition ${
-                  touched.confirmPassword && errors.confirmPassword
-                    ? "border-red-500 focus:ring-red-200"
-                    : "border-gray-300 focus:ring-blue-200 focus:border-blue-500"
-                }`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
-              >
-                {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
-              </button>
-            </div>
-            {touched.confirmPassword && errors.confirmPassword && (
-              <p className="mt-1 text-sm text-red-500">
-                {errors.confirmPassword}
-              </p>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            style={{ backgroundColor: "#4F46E5" }}
-            className="w-full py-3 px-4 text-white font-medium rounded-lg hover:opacity-90 focus:outline-none focus:ring-4 focus:ring-blue-200 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? (
-              <span className="flex items-center justify-center">
-                <svg
-                  className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  ></circle>
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
-                </svg>
-                Creating account...
-              </span>
-            ) : (
-              "Create Account"
-            )}
-          </button>
-        </form>
-
-        {/* Login Link */}
-        <div className="mt-6 text-center">
-          <p className="text-gray-600">
-            Already have an account?{" "}
-            <Link
-              to="/login"
-              className="text-blue-600 hover:text-blue-700 font-medium hover:underline transition"
-            >
-              Sign in
-            </Link>
-          </p>
-        </div>
-
-        {/* Features */}
-        <div className="mt-6 pt-6 border-t border-gray-200">
-          <div className="grid grid-cols-2 gap-4 text-center">
-            <div className="p-2">
-              <div className="text-blue-600 font-semibold text-sm">Free</div>
-              <div className="text-gray-500 text-xs">
-                No credit card required
-              </div>
-            </div>
-            <div className="p-2">
-              <div className="text-blue-600 font-semibold text-sm">Secure</div>
-              <div className="text-gray-500 text-xs">
-                Your data is encrypted
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+      <p className="mt-6 text-center text-xs text-slate-500">
+        Already have an account?{" "}
+        <Link
+          to="/login"
+          state={location.state}
+          className="font-semibold text-brand-600 transition hover:text-brand-700 hover:underline"
+        >
+          Sign in
+        </Link>
+      </p>
+    </AuthCard>
   );
 };
 

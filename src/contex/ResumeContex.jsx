@@ -315,9 +315,28 @@ export const ResumeProvider = ({ children }) => {
     }
   }, []);
 
-  const deleteResume = useCallback(async (id) => {
-    if (!window.confirm("Are you sure you want to delete this resume?")) {
-      return;
+  const duplicateResume = useCallback(async (id) => {
+    try {
+      const response = await resumeApi.duplicateResume(id);
+      const created = response.data?.resume;
+      if (created) {
+        setResumes((prevResumes) => [created, ...prevResumes]);
+      }
+      toast.success("Resume duplicated");
+      return created || null;
+    } catch (error) {
+      setError(error);
+      toast.error(describeApiError(error, "Failed to duplicate resume"));
+      return null;
+    }
+  }, []);
+
+  const deleteResume = useCallback(async (id, options = {}) => {
+    if (
+      !options?.skipConfirm &&
+      !window.confirm("Are you sure you want to delete this resume?")
+    ) {
+      return false;
     }
     setLoading(true);
     try {
@@ -327,10 +346,12 @@ export const ResumeProvider = ({ children }) => {
       );
       // Functional form keeps this callback free of a `currentResume` dep.
       setCurrentResume((cur) => (cur && cur._id === id ? null : cur));
-      toast.success("Resume deleted successfully");
+      toast.success("Resume deleted");
+      return true;
     } catch (error) {
       setError(error);
       toast.error(describeApiError(error, "Failed to delete resume"));
+      return false;
     } finally {
       setLoading(false);
     }
@@ -408,6 +429,7 @@ export const ResumeProvider = ({ children }) => {
       fetchResume,
       createResume,
       updateResume,
+      duplicateResume,
       deleteResume,
       saveCurrentResume,
     }),
@@ -432,6 +454,7 @@ export const ResumeProvider = ({ children }) => {
       fetchResume,
       createResume,
       updateResume,
+      duplicateResume,
       deleteResume,
       saveCurrentResume,
     ],

@@ -1,25 +1,72 @@
 /*
- * Styles for the print-only route (`/print/:id`), which is what Electron's
- * hidden window captures with `printToPDF`.
- *
- * A sheet is 210 x 297 mm - A4 at the 96 dpi CSS pixel Chromium lays out at.
- * On screen it is centred on a neutral background so it can be inspected; in
- * print the page box already provides the size, so the sheet stops imposing
- * one (an exact 210 mm block can otherwise round one pixel past the page box
- * and produce a blank trailing page).
+ * Print & A4 sheet styles shared by Electron's hidden `/print/:id` capture
+ * window AND Web browser Print-to-PDF from the Resume Editor.
  */
+
+.cv-sheet {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* WYSIWYG scaled A4 gallery cards: strip outer sheet chrome and keep true A4
+   multi-column structure even when viewed inside a narrow mobile viewport. */
+.cv-scaled-a4 > article {
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.cv-scaled-a4 [data-cv-variant="sidebar-left"] > div,
+.cv-scaled-a4 [data-cv-variant="dark-sidebar-left"] > div {
+  grid-template-columns: 34% 66%;
+}
+
+.cv-scaled-a4 [data-cv-variant="sidebar-left"] aside {
+  border-bottom: 0;
+  border-right: 1px solid #e2e8f0;
+}
+
+.cv-scaled-a4 [data-cv-variant="banner-right"] .grid {
+  grid-template-columns: 65% 35%;
+}
+
+.cv-scaled-a4 [data-cv-variant="banner-right"] aside {
+  border-top: 0;
+  border-left: 1px solid #e2e8f0;
+}
+
+.cv-scaled-a4 [data-cv-layout="editorial-split"] header {
+  grid-template-columns: 1.35fr 0.65fr;
+  align-items: center;
+}
+
+.cv-scaled-a4 [data-cv-layout="swiss-minimal"] .grid {
+  grid-template-columns: 24% 76%;
+  gap: 1.25rem;
+}
+
+.cv-entry {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.cv-section-heading {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
 .a4-page {
   width: 210mm;
   min-height: 297mm;
   margin: 0 auto;
-  background: #fff;
+  background: #ffffff;
 }
 
-/* ResumePreview ships preview chrome (max width, drop shadow). A sheet has no
-   room for either: the width must be the page, and a shadow would print as a
-   grey edge because backgrounds are captured. */
 .a4-page > article {
   max-width: none;
+  border: 0;
+  border-radius: 0;
   box-shadow: none;
 }
 
@@ -36,9 +83,21 @@
 }
 
 @media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
   .print-page {
     padding: 0;
-    background: #fff;
+    background: #ffffff;
   }
 
   .a4-page {
@@ -46,5 +105,36 @@
     min-height: 0;
     margin: 0;
     box-shadow: none;
+  }
+
+  /* When printing from the Web Editor, collapse app & editor chrome in flow so
+     multi-page A4 resumes paginate naturally without fixed-box clipping. */
+  body.printing-resume .no-print {
+    display: none !important;
+  }
+
+  body.printing-resume .resume-print-root {
+    display: block !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.printing-resume .resume-print-surface {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body.printing-resume .resume-print-surface article.cv-sheet {
+    max-width: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
   }
 }

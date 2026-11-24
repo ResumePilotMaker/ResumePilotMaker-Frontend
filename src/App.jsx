@@ -7,9 +7,11 @@ import {
   Route,
   Navigate,
   Outlet,
+  useLocation,
 } from "react-router-dom";
 import HotToast from "./components/common/HotToast";
 import Navbar from "./components/Navbar";
+import AppShell from "./components/layout/AppShell";
 import Home from "./components/Home";
 import Login from "./components/Login";
 import Register from "./components/Register";
@@ -19,6 +21,7 @@ import MyResumes from "./components/MyResumes";
 import NotFound from "./components/common/NotFound";
 import PrintResume from "./components/PrintResume";
 import { ResumeProvider } from "./contex/ResumeContex";
+import { useResume } from "./contex/resumeContext";
 import Footer from "./components/Footer";
 import Dashboard from "./components/Dashboard";
 import CareerAssistant from "./components/CareerAssistant";
@@ -45,6 +48,16 @@ const PageFallback = () => (
   </div>
 );
 
+const WORKSPACE_PREFIXES = [
+  "/dashboard",
+  "/my-resumes",
+  "/templates",
+  "/career-assistant",
+  "/editor",
+  "/profile",
+  "/admin",
+];
+
 // The packaged desktop app is served from file://, where the History API
 // resolves app paths against the drive root ("file:///C:/editor/new"). A
 // reload or a deep link then lands outside index.html and the app never
@@ -52,19 +65,48 @@ const PageFallback = () => (
 // the web build keeps real, shareable URLs.
 const Router = window.location.protocol === "file:" ? HashRouter : BrowserRouter;
 
-// Everything a person navigates: navbar, toasts and the auth bootstrap. The
-// print route is deliberately outside this layout - it is captured into a PDF
-// by a hidden window and must contain nothing but the resume.
-const MainLayout = () => (
-  <ResumeProvider>
-    <div className="min-h-screen bg-slate-50">
+const LayoutFrame = () => {
+  const { isAuthenticated } = useResume();
+  const { pathname } = useLocation();
+  const useWorkspaceShell =
+    isAuthenticated &&
+    WORKSPACE_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    );
+
+  if (useWorkspaceShell) {
+    return (
+      <>
+        <HotToast />
+        <AppShell>
+          <Suspense fallback={<PageFallback />}>
+            <Outlet />
+          </Suspense>
+        </AppShell>
+      </>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-slate-50">
       <Navbar />
       <HotToast />
-      <Suspense fallback={<PageFallback />}>
-        <Outlet />
-      </Suspense>
+      <div className="flex-1">
+        <Suspense fallback={<PageFallback />}>
+          <Outlet />
+        </Suspense>
+      </div>
+      <Footer />
     </div>
-    <Footer />
+  );
+};
+
+// Everything a person navigates: navbar/sidebar shell, toasts and the auth
+// bootstrap. The print route is deliberately outside this layout - it is
+// captured into a PDF by a hidden window and must contain nothing but the resume.
+const MainLayout = () => (
+  <ResumeProvider>
+    <LayoutFrame />
   </ResumeProvider>
 );
 
@@ -98,12 +140,26 @@ function App() {
           </Route>
 
           {/* Admin console: admin + super admin; Users is super-admin only. */}
-          <Route path="/admin" element={<RequireAuth permission={PERMISSIONS.ADMIN_CONSOLE}><AdminLayout /></RequireAuth>}>
+          <Route
+            path="/admin"
+            element={
+              <RequireAuth permission={PERMISSIONS.ADMIN_CONSOLE}>
+                <AdminLayout />
+              </RequireAuth>
+            }
+          >
             <Route index element={<AdminOverview />} />
             <Route path="templates" element={<TemplatesAdmin />} />
             <Route path="domains" element={<DomainsAdmin />} />
             <Route path="jobs" element={<JobsAdmin />} />
-            <Route path="users" element={<RequireAuth permission={PERMISSIONS.MANAGE_USERS}><UsersAdmin /></RequireAuth>} />
+            <Route
+              path="users"
+              element={
+                <RequireAuth permission={PERMISSIONS.MANAGE_USERS}>
+                  <UsersAdmin />
+                </RequireAuth>
+              }
+            />
           </Route>
           <Route path="/not-found" element={<NotFound />} />
           {/* Must stay last: a leading "/*" would shadow every route above

@@ -152,6 +152,11 @@ const requireResume = (payload) => {
  * @param {(request: { filename: string, parentWindow?: object }) => Promise<string|null>} options.chooseSavePath
  * @param {(filePath: string, data: Uint8Array) => Promise<void>} options.writeFile
  */
+const basenameOf = (filePath) =>
+  String(filePath).includes("\\")
+    ? path.win32.basename(filePath)
+    : path.basename(filePath);
+
 export const createPdfService = ({ jobs, renderPdf, chooseSavePath, writeFile }) => ({
   /**
    * Saves the given draft as an A4 PDF. The dialog is shown before rendering,
@@ -187,7 +192,7 @@ export const createPdfService = ({ jobs, renderPdf, chooseSavePath, writeFile })
       return {
         canceled: false,
         filePath,
-        fileName: path.basename(filePath),
+        fileName: basenameOf(filePath),
         bytes,
       };
     } finally {

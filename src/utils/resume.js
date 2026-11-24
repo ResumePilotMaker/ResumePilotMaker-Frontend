@@ -84,3 +84,21 @@ export const parseSkills = (skills) =>
 /** True when a repeatable row is still completely blank. */
 export const isEmptyRow = (row) =>
   Object.values(row || {}).every((value) => !String(value || "").trim());
+
+/** Completion score (0–100) across the core resume sections. */
+export const computeResumeCompletion = (resume) => {
+  if (!resume) return 0;
+  const personal = resume.personalInfo || {};
+  const checks = [
+    Boolean(String(personal.fullname || "").trim()),
+    Boolean(String(personal.email || "").trim()),
+    Boolean(String(personal.role || "").trim()),
+    Boolean(String(resume.summary || personal.about || "").trim()),
+    parseSkills(resume.skills).length > 0,
+    Array.isArray(resume.experiences) &&
+      resume.experiences.some((row) => !isEmptyRow(row)),
+    Array.isArray(resume.education) &&
+      resume.education.some((row) => !isEmptyRow(row)),
+  ];
+  return Math.round((checks.filter(Boolean).length / checks.length) * 100);
+};

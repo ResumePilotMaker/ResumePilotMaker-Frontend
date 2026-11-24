@@ -1,32 +1,36 @@
 import { Link } from "react-router-dom";
-import { FaHome, FaPalette } from "react-icons/fa";
+import { Home, Layers } from "lucide-react";
 
 const NotFound = () => (
-  <div className="flex min-h-[70vh] items-center justify-center px-4">
+  <main className="flex min-h-[70vh] items-center justify-center px-4 py-12">
     <div className="text-center">
-      <p className="text-8xl font-black tracking-tight text-blue-600">404</p>
-      <h1 className="mt-4 text-2xl font-bold text-slate-900">Page not found</h1>
-      <p className="mx-auto mt-2 max-w-md text-slate-500">
+      <p className="font-display text-7xl font-bold tracking-tight text-brand-600 sm:text-8xl">
+        404
+      </p>
+      <h1 className="font-display mt-4 text-2xl font-bold text-slate-900">
+        Page not found
+      </h1>
+      <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
         The page you are looking for does not exist or may have been moved.
       </p>
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         <Link
           to="/"
-          className="flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-200 transition hover:bg-blue-700"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-brand-700"
         >
-          <FaHome />
+          <Home className="h-4 w-4" aria-hidden="true" />
           Go Home
         </Link>
         <Link
           to="/templates"
-          className="flex items-center gap-2 rounded-full bg-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-300"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50"
         >
-          <FaPalette />
+          <Layers className="h-4 w-4 text-slate-500" aria-hidden="true" />
           Browse Templates
         </Link>
       </div>
     </div>
-  </div>
+  </main>
 );
 
 export default NotFound;

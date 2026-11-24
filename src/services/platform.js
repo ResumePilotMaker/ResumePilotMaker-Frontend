@@ -43,6 +43,25 @@ export const systemApi = {
     const { data } = await axios.get(`${API_ORIGIN}/health`);
     return normalizeHealth(data);
   },
+
+  ready: async () => {
+    if (isDesktop) {
+      const health = normalizeHealth(await desktopBridge.system.health());
+      const ok = health.status === "ok" || health.status === "ready";
+      return {
+        ready: ok,
+        database: ok ? "connected" : "unknown",
+        uptime: health.uptime,
+      };
+    }
+
+    const { data } = await axios.get(`${API_ORIGIN}/ready`);
+    return {
+      ready: data?.status === "ready" && data?.database === "connected",
+      database: data?.database || "unknown",
+      uptime: Number.isFinite(data?.uptime) ? data.uptime : 0,
+    };
+  },
 };
 
 // Electron wraps a rejected `invoke` in a verbose prefix. Strip it so the UI
@@ -170,6 +189,33 @@ export const resumeApi = {
     return { data: await callDesktop(() => desktopBridge.resumes.update(id, payload)) };
   },
 
+  async duplicateResume(id) {
+    if (!isDesktop) return webResumeApi.duplicateResume(id);
+    if (typeof desktopBridge?.resumes?.duplicate === "function") {
+      return { data: await callDesktop(() => desktopBridge.resumes.duplicate(id)) };
+    }
+    // Graceful fallback for desktop builds whose preload bridge predates
+    // the dedicated duplicate IPC channel.
+    const existing = await callDesktop(() => desktopBridge.resumes.get(id));
+    const source = existing?.resume || existing;
+    if (!source) {
+      throw new Error("Resume not found");
+    }
+    const { _id, userId, createdAt, updatedAt, ...rest } = source;
+    void _id;
+    void userId;
+    void createdAt;
+    void updatedAt;
+    const baseTitle = String(source.title || "Untitled Resume").trim();
+    const copyPayload = {
+      ...rest,
+      title: `${baseTitle} (Copy)`.slice(0, 140),
+    };
+    return {
+      data: await callDesktop(() => desktopBridge.resumes.create(copyPayload)),
+    };
+  },
+
   async deleteResume(id) {
     if (!isDesktop) return webResumeApi.deleteResume(id);
     return { data: await callDesktop(() => desktopBridge.resumes.remove(id)) };
@@ -180,6 +226,22 @@ export const careerApi = {
   async getJobs(filters = {}) {
     if (!isDesktop) return webCareerApi.getJobs(filters);
     return { data: await callDesktop(() => desktopBridge.career.jobs(filters)) };
+  },
+
+  async getHistory(limit = 10) {
+    if (!isDesktop) return webCareerApi.getHistory(limit);
+    if (typeof desktopBridge?.career?.history !== "function") {
+      return { data: { latest: null, history: [] } };
+    }
+    return { data: await callDesktop(() => desktopBridge.career.history(limit)) };
+  },
+
+  async deleteHistory(id) {
+    if (!isDesktop) return webCareerApi.deleteHistory(id);
+    if (typeof desktopBridge?.career?.deleteHistory !== "function") {
+      throw new Error("History deletion is not available in this desktop build");
+    }
+    return { data: await callDesktop(() => desktopBridge.career.deleteHistory(id)) };
   },
 
   async analyseResume(resume, domain) {
