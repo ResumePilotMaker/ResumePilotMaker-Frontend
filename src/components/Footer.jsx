@@ -8,14 +8,14 @@ const Footer = ({ compact = false }) => {
       <footer className="no-print mt-auto border-t border-slate-200/80 bg-white/70 px-4 py-4 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            <strong className="font-semibold text-slate-700">ResumePilot</strong> · Resume Builder &amp; CV Analyzer
+            <strong className="font-semibold text-slate-700">ResumePilot</strong> · Resume Builder &amp; Resume Analyzer
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Link to="/templates" className="transition hover:text-slate-800">
               Templates
             </Link>
             <Link to="/career-assistant" className="transition hover:text-slate-800">
-              CV Analyzer
+              Resume Analyzer
             </Link>
             <Link to="/my-resumes" className="transition hover:text-slate-800">
               My Resumes
@@ -57,7 +57,7 @@ const Footer = ({ compact = false }) => {
               </li>
               <li>
                 <Link to="/career-assistant" className="transition hover:text-slate-900">
-                  CV Analyzer
+                  Resume Analyzer
                 </Link>
               </li>
               <li>
@@ -94,7 +94,7 @@ const Footer = ({ compact = false }) => {
 
         <div className="mt-8 flex flex-col gap-2 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {year} ResumePilot. All rights reserved.</p>
-          <p>Web &amp; Desktop Resume Builder + CV Analyzer</p>
+          <p>Web &amp; Desktop Resume Builder + Resume Analyzer</p>
         </div>
       </div>
     </footer>

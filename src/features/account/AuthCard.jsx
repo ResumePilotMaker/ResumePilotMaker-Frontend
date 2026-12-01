@@ -11,7 +11,7 @@ const ICON_TONES = {
 
 const WORKSPACE_POINTS = [
   "6 distinct A4 layouts — switch anytime without re-typing",
-  "Saved CV analysis history & live job circular matching",
+  "Saved resume analysis history & live job circular matching",
   "Instant clean A4 PDF export on Web & Desktop",
 ];
 
@@ -68,7 +68,7 @@ const AuthCard = ({
         </span>
 
         <h2 className="font-display text-xl font-bold leading-snug tracking-tight text-slate-900">
-          Your resumes, templates, and CV skill checks — always synced.
+          Your resumes, templates, and resume skill checks — always synced.
         </h2>
 
         <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
@@ -78,7 +78,7 @@ const AuthCard = ({
           />
           <div className="mt-3 flex items-center justify-between rounded-lg border border-accent-100 bg-accent-50/70 px-3 py-2 text-xs">
             <span className="font-semibold text-accent-800">
-              CV Analyzer + Builder
+              Resume Analyzer + Builder
             </span>
             <span className="font-semibold text-emerald-700">A4 PDF Ready</span>
           </div>

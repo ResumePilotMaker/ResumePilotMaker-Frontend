@@ -56,7 +56,7 @@ const priorityPillClass = (priority) => {
  * Step F4 — Option 1: Clean Studio Command Center Dashboard.
  *
  * Connects real saved resumes (with layout-accurate miniature previews) and
- * real CV Analyzer history (`GET /api/career/history`) inside the Clean Studio
+ * real Resume Analyzer history (`GET /api/career/history`) inside the Clean Studio
  * workspace shell.
  */
 const Dashboard = () => {
@@ -193,7 +193,7 @@ const Dashboard = () => {
             Welcome back, {firstName}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Manage your resumes, track CV readiness, and close missing skills from one
+            Manage your resumes, track resume readiness, and close missing skills from one
             workspace.
           </p>
         </div>
@@ -205,7 +205,7 @@ const Dashboard = () => {
             onClick={() => navigate("/career-assistant")}
           >
             <Radar className="h-4 w-4 text-accent-600" aria-hidden="true" />
-            Analyze CV
+            Analyze Resume
           </Button>
           <Button type="button" onClick={() => navigate("/editor/new")}>
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -242,7 +242,7 @@ const Dashboard = () => {
         <Card className="p-5">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500">CV Readiness</p>
+              <p className="text-xs font-medium text-slate-500">Resume Readiness</p>
               <p
                 className={`font-display mt-1.5 text-2xl font-bold tabular-nums ${
                   readinessScore !== null ? "text-emerald-700" : "text-slate-400"
@@ -290,7 +290,7 @@ const Dashboard = () => {
           <p className="mt-3 text-xs text-slate-500">
             {latestAnalysis
               ? latestGaps.length > 0
-                ? "From latest CV scan"
+                ? "From latest resume scan"
                 : "No missing gaps found"
               : "No gaps checked yet"}
           </p>
@@ -317,7 +317,7 @@ const Dashboard = () => {
         </Card>
       </section>
 
-      {/* Main 2-Column Split: Recent Resumes (left) + Latest CV Analysis (right) */}
+      {/* Main 2-Column Split: Recent Resumes (left) + Latest Resume Analysis (right) */}
       <section className="grid gap-6 lg:grid-cols-12">
         {/* Left: Recent Resumes */}
         <Card className="flex min-w-0 flex-col justify-between overflow-hidden lg:col-span-7">
@@ -422,16 +422,16 @@ const Dashboard = () => {
           )}
         </Card>
 
-        {/* Right: Latest CV Analysis (Real data from GET /api/career/history) */}
+        {/* Right: Latest Resume Analysis (Real data from GET /api/career/history) */}
         <Card className="flex min-w-0 flex-col justify-between p-5 lg:col-span-5">
           <div>
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-900">Latest CV Analysis</h2>
+              <h2 className="text-sm font-bold text-slate-900">Latest Resume Analysis</h2>
               <Link
                 to="/career-assistant"
                 className="text-xs font-semibold text-accent-600 transition hover:text-accent-700"
               >
-                CV Analyzer
+                Resume Analyzer
               </Link>
             </div>
 
@@ -485,7 +485,7 @@ const Dashboard = () => {
                   </div>
                 ) : (
                   <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
-                    Your latest CV matches the core required skills for this track.
+                    Your latest resume matches the core required skills for this track.
                   </p>
                 )}
 
@@ -516,7 +516,7 @@ const Dashboard = () => {
                   <Sparkles className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <p className="mt-3 text-sm font-bold text-slate-900">
-                  No CV analysis yet
+                  No resume analysis yet
                 </p>
                 <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-slate-500">
                   Upload a PDF or DOCX—or scan one of your saved resumes—to see your
@@ -528,7 +528,7 @@ const Dashboard = () => {
                   onClick={() => navigate("/career-assistant")}
                   className="mt-4 bg-accent-600 hover:bg-accent-700"
                 >
-                  Run first CV analysis
+                  Run first resume analysis
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Button>
               </div>
@@ -540,7 +540,7 @@ const Dashboard = () => {
               to="/career-assistant"
               className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-accent-200 bg-accent-50 py-2 text-xs font-semibold text-accent-700 transition hover:bg-accent-100"
             >
-              Open full CV Analyzer report
+              Open full Resume Analyzer report
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           )}

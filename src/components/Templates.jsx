@@ -237,7 +237,7 @@ const Templates = () => {
             Resume Templates
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Compare realistic sample CVs across Professional, Modern, Minimal, Creative,
+            Compare realistic sample resumes across Professional, Modern, Minimal, Creative,
             Academic, Executive, and ATS-Friendly layouts before you write.
           </p>
         </div>
@@ -372,7 +372,7 @@ const Templates = () => {
           <div
             className="flex flex-wrap items-center gap-1.5"
             role="group"
-            aria-label="Filter by CV style"
+            aria-label="Filter by resume style"
           >
             {CV_STYLE_FILTERS.map((style) => {
               const count = styleCounts[style] ?? 0;
@@ -416,7 +416,7 @@ const Templates = () => {
                   Sample preview only
                 </strong>{" "}
                 — realistic role data is shown so you can judge each layout. Selecting a
-                template opens a clean blank CV.
+                template opens a clean blank resume.
               </span>
             </span>
           ) : (
@@ -618,7 +618,7 @@ const Templates = () => {
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs">
                 <span className="font-medium text-slate-600">
                   {isSampleMode
-                    ? "Preview-only sample CV (your own CV starts clean)"
+                    ? "Preview-only sample resume (your own resume starts clean)"
                     : `Previewing "${activeUserResume?.title || "My Profile"}"`}
                 </span>
                 {isAuthenticated && (
@@ -672,7 +672,7 @@ const Templates = () => {
 
                 <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-500">CV Style</span>
+                    <span className="text-slate-500">Resume Style</span>
                     <span className="font-semibold text-slate-900">
                       {selectedStyleMeta?.primaryStyle || "Professional"}
                     </span>
@@ -750,7 +750,7 @@ const Templates = () => {
                   onClick={() => handleSelectTemplate(selectedTemplate.id)}
                 >
                   <Layers className="h-4 w-4" aria-hidden="true" />
-                  Use This Template (Blank CV)
+                  Use This Template (Blank Resume)
                 </Button>
 
                 {activeUserResume?._id && (

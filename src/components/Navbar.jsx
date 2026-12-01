@@ -64,7 +64,7 @@ const Navbar = () => {
           </NavLink>
           <NavLink to="/career-assistant" className={navItemClass}>
             <Radar className="h-4 w-4" aria-hidden="true" />
-            CV Analyzer
+            Resume Analyzer
           </NavLink>
         </nav>
 
@@ -131,7 +131,7 @@ const Navbar = () => {
             </NavLink>
             <NavLink to="/career-assistant" onClick={closeMenu} className={navItemClass}>
               <Radar className="h-4 w-4" aria-hidden="true" />
-              CV Analyzer
+              Resume Analyzer
             </NavLink>
           </div>
 

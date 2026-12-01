@@ -359,7 +359,7 @@ const EditorContent = ({ id, templateParam, isNew }) => {
             </div>
           </div>
 
-          {/* Right: Clearly Labeled CV Style Picker + Analyze CV + Export PDF + Save */}
+          {/* Right: Clearly Labeled Resume Style Picker + Analyze Resume + Export PDF + Save */}
           <div className="flex flex-wrap items-center gap-2">
             <TemplatePickerDropdown
               options={templateOptions}
@@ -375,7 +375,7 @@ const EditorContent = ({ id, templateParam, isNew }) => {
               className="border-accent-200 bg-accent-50/70 py-1.5 text-accent-700 hover:border-accent-300 hover:bg-accent-100 hover:text-accent-800"
             >
               <Radar className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Analyze CV</span>
+              <span>Analyze Resume</span>
             </Button>
 
             <Button

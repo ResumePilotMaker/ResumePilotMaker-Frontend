@@ -287,7 +287,7 @@ export const TEMPLATES = {
   },
   "china-academic-006": {
     id: "china-academic-006",
-    name: "Oxford Academic CV",
+    name: "Oxford Academic Resume",
     layoutStyle: "Classic • Scholarly",
     category: "Executive",
     tags: ["academic", "research", "faculty", "publications"],
