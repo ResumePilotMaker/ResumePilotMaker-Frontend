@@ -23,14 +23,14 @@ const WORKSPACE_NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/my-resumes", label: "My Resumes", icon: FileText },
   { to: "/templates", label: "Templates", icon: Layers },
-  { to: "/career-assistant", label: "CV Analyzer", icon: Radar },
+  { to: "/career-assistant", label: "Resume Analyzer", icon: Radar },
 ];
 
 const ROUTE_TITLES = [
   { prefix: "/dashboard", label: "Dashboard" },
   { prefix: "/my-resumes", label: "My Resumes" },
   { prefix: "/templates", label: "Templates" },
-  { prefix: "/career-assistant", label: "CV Analyzer" },
+  { prefix: "/career-assistant", label: "Resume Analyzer" },
   { prefix: "/editor", label: "Resume Editor" },
   { prefix: "/profile", label: "Profile & Settings" },
   { prefix: "/admin/templates", label: "Admin · Templates" },
@@ -317,7 +317,7 @@ const AppShell = ({ children }) => {
                 className="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 sm:inline-flex"
               >
                 <Radar className="h-3.5 w-3.5 text-accent-600" aria-hidden="true" />
-                Analyze CV
+                Analyze Resume
               </Link>
             )}
             {!isEditorRoute && (

@@ -360,7 +360,7 @@ const SAMPLES_BY_ID = {
   },
 
   "china-academic-006": {
-    title: "Academic Faculty CV Sample",
+    title: "Academic Faculty Resume Sample",
     personalInfo: {
       fullname: "Dr. Elena Rostova",
       role: "Assistant Professor of Computer Science",

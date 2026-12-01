@@ -132,7 +132,7 @@ const Register = () => {
   return (
     <AuthCard
       title="Create your account"
-      subtitle="Start building A4 resumes and analyzing your CV fit."
+      subtitle="Start building A4 resumes and analyzing your resume fit."
     >
       {serverError && (
         <StatusMessage tone="error" className="mb-5 text-xs">

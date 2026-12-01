@@ -554,7 +554,7 @@ const MyResumes = () => {
                   className="border-accent-200 bg-accent-50 text-accent-700 hover:border-accent-300 hover:bg-accent-100 hover:text-accent-800"
                 >
                   <Radar className="h-3.5 w-3.5" aria-hidden="true" />
-                  Analyze CV
+                  Analyze Resume
                 </Button>
                 <Button
                   type="button"

@@ -11,7 +11,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const describeDestination = (path) => {
   if (!path || path === "/dashboard" || path === "/") return null;
   if (path.startsWith("/editor")) return "Resume Editor";
-  if (path.startsWith("/career-assistant")) return "CV Analyzer";
+  if (path.startsWith("/career-assistant")) return "Resume Analyzer";
   if (path.startsWith("/my-resumes")) return "My Resumes";
   if (path.startsWith("/templates")) return "Templates";
   if (path.startsWith("/profile")) return "Profile & Settings";

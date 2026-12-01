@@ -118,7 +118,7 @@ const JobsAdmin = () => {
       <PageHeader
         eyebrow="Career Data"
         title="Job circulars"
-        description="Manage live openings matched against candidate CVs."
+        description="Manage live openings matched against candidate resumes."
         actions={
           <>
             <Button

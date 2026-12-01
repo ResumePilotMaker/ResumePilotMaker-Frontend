@@ -224,7 +224,7 @@ const Home = () => {
             <div className="space-y-6 lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1 text-xs font-semibold text-brand-700">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Resume Builder + CV Analyzer in One Workspace
+                Resume Builder + Resume Analyzer in One Workspace
               </div>
 
               <h1 className="font-display text-3xl font-bold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl">
@@ -233,7 +233,7 @@ const Home = () => {
 
               <p className="max-w-xl text-base leading-relaxed text-slate-600">
                 Build clean, ATS-friendly resumes across {distinctLayoutCount} distinct
-                layouts, then check your CV against live job requirements to see which
+                layouts, then check your resume against live job requirements to see which
                 skills to strengthen next.
               </p>
 
@@ -250,7 +250,7 @@ const Home = () => {
                   className="px-5 py-2.5"
                 >
                   <Radar className="h-4 w-4 text-accent-600" aria-hidden="true" />
-                  Analyze your CV
+                  Analyze your Resume
                 </Button>
               </div>
 
@@ -301,7 +301,7 @@ const Home = () => {
                         : "text-slate-500 hover:text-slate-800"
                     }`}
                   >
-                    CV Analyzer
+                    Resume Analyzer
                   </button>
                 </div>
 
@@ -502,7 +502,7 @@ const Home = () => {
                 {distinctLayoutCount}
               </p>
               <p className="mt-0.5 text-xs font-medium text-slate-500">
-                Distinct CV Layouts
+                Distinct Resume Layouts
               </p>
             </div>
 
@@ -645,10 +645,10 @@ const Home = () => {
         <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200 bg-white p-7 shadow-xs sm:flex-row sm:items-center sm:p-9">
           <div className="max-w-xl">
             <h2 className="font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-              Ready to build and verify your next CV?
+              Ready to build and verify your next resume?
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-              Start with a clean layout in the resume editor or run your current CV through
+              Start with a clean layout in the resume editor or run your current resume through
               the analyzer to check your job readiness.
             </p>
           </div>
@@ -664,7 +664,7 @@ const Home = () => {
               onClick={handleOpenAnalyzer}
               className="px-5 py-2.5"
             >
-              Open CV Analyzer
+              Open Resume Analyzer
             </Button>
           </div>
         </div>

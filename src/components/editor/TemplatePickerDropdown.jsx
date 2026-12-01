@@ -44,7 +44,7 @@ const TemplatePickerDropdown = ({
   return (
     <div ref={rootRef} className="relative flex items-center gap-2">
       <span className="hidden text-xs font-semibold text-slate-500 sm:inline">
-        CV Style:
+        Resume Style:
       </span>
 
       <button
@@ -52,7 +52,7 @@ const TemplatePickerDropdown = ({
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`CV Style: ${activeTemplate?.name || "Select template"}`}
+        aria-label={`Resume Style: ${activeTemplate?.name || "Select template"}`}
         className="inline-flex max-w-[215px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20"
       >
         <Palette className="h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden="true" />
@@ -72,12 +72,12 @@ const TemplatePickerDropdown = ({
       {open && (
         <div
           role="listbox"
-          aria-label="Choose CV Style"
+          aria-label="Choose Resume Style"
           className="absolute left-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:left-auto sm:right-0"
         >
           <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-3.5 py-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Choose CV Style
+              Choose Resume Style
             </span>
             <span className="text-[11px] font-medium text-slate-400">
               {options.length} layouts

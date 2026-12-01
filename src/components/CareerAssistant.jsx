@@ -359,11 +359,11 @@ const CareerAssistant = () => {
         return;
       }
       if (runMode === "paste" && String(textToUse || "").trim().length < 10) {
-        toast.error("Paste at least a few words of your CV first");
+        toast.error("Paste at least a few words of your resume first");
         return;
       }
       if (runMode === "resume" && !resumeToUse) {
-        toast.error("Select a saved resume, upload a file, or paste CV text");
+        toast.error("Select a saved resume, upload a file, or paste resume text");
         return;
       }
 
@@ -376,7 +376,7 @@ const CareerAssistant = () => {
         } else if (runMode === "paste") {
           response = await careerApi.analyseResume(
             {
-              title: "Pasted CV Text",
+              title: "Pasted Resume Text",
               summary: String(textToUse).trim(),
             },
             domainToUse,
@@ -681,20 +681,20 @@ const CareerAssistant = () => {
       (effectiveSourceMode === "resume" && Boolean(selectedResume)));
 
   const analyzeButtonLabel = isAnalyzing
-    ? "Analyzing CV..."
+    ? "Analyzing Resume..."
     : isCurrentCvAnalyzed
-      ? "Re-analyze CV"
-      : "Analyze CV";
+      ? "Re-analyze Resume"
+      : "Analyze Resume";
 
   return (
     <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            CV Analyzer
+            Resume Analyzer
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Scan a saved resume, uploaded file, or pasted CV text to match active
+            Scan a saved resume, uploaded file, or pasted resume text to match active
             job circulars and close priority skill gaps.
           </p>
         </div>
@@ -736,7 +736,7 @@ const CareerAssistant = () => {
             <div>
               <div
                 role="tablist"
-                aria-label="CV input source"
+                aria-label="Resume input source"
                 className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1"
               >
                 <button
@@ -834,7 +834,7 @@ const CareerAssistant = () => {
                       onClick={() => setSourceModeOverride("upload")}
                       className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
-                      Upload CV
+                      Upload Resume
                     </button>
                   </div>
                 </div>
@@ -846,7 +846,7 @@ const CareerAssistant = () => {
                     htmlFor="analyzer-paste-text"
                     className="text-xs font-semibold text-slate-700"
                   >
-                    Paste CV or Profile Text
+                    Paste Resume or Profile Text
                   </label>
                   {pastedText.length > 0 && (
                     <button
@@ -867,7 +867,7 @@ const CareerAssistant = () => {
                     setRequestError("");
                     setSkillsDirtySinceScan(false);
                   }}
-                  placeholder="Paste your CV text, skills list, or LinkedIn summary here..."
+                  placeholder="Paste your resume text, skills list, or LinkedIn summary here..."
                   className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-xs leading-relaxed text-slate-800 placeholder:text-slate-400 transition focus:border-accent-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-accent-500/15"
                 />
                 <div className="flex items-center justify-between text-[11px] text-slate-500">
@@ -964,7 +964,7 @@ const CareerAssistant = () => {
                 <option value="All">
                   {detectedDomain
                     ? `Auto-detect (${detectedDomain})`
-                    : "Auto-detect from CV"}
+                    : "Auto-detect from Resume"}
                 </option>
                 {domains.map((item) => (
                   <option key={item} value={item}>
@@ -1024,7 +1024,7 @@ const CareerAssistant = () => {
 
               {!detectedDomain && domain === "All" && (
                 <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                  Select a Target Domain above to calculate skill gaps for this CV.
+                  Select a Target Domain above to calculate skill gaps for this resume.
                 </p>
               )}
 
@@ -1131,7 +1131,7 @@ const CareerAssistant = () => {
                 </span>
                 <div>
                   <p className="text-sm font-bold text-slate-900">
-                    Ready to scan your CV
+                    Ready to scan your resume
                   </p>
                   <p className="mt-0.5 text-xs text-slate-600">
                     Choose a saved resume or upload a PDF/DOCX on the left to
@@ -1146,7 +1146,7 @@ const CareerAssistant = () => {
                   onClick={() => executeAnalysis({})}
                   className="shrink-0 bg-accent-600 hover:bg-accent-700"
                 >
-                  Analyze CV
+                  Analyze Resume
                 </Button>
               )}
             </Card>
@@ -1155,7 +1155,7 @@ const CareerAssistant = () => {
           <Card className="min-w-0 overflow-hidden">
             <div
               role="tablist"
-              aria-label="CV Analyzer sections"
+              aria-label="Resume Analyzer sections"
               className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50/80 p-2"
             >
               <button
@@ -1506,8 +1506,8 @@ const CareerAssistant = () => {
                       No skill gap report yet
                     </h2>
                     <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-500">
-                      Select a saved resume or upload a CV file on the left and
-                      click <strong>Analyze CV</strong> to inspect missing skills
+                      Select a saved resume or upload a resume file on the left and
+                      click <strong>Analyze Resume</strong> to inspect missing skills
                       by priority.
                     </p>
                     {canAnalyze && (
@@ -1517,7 +1517,7 @@ const CareerAssistant = () => {
                         onClick={() => executeAnalysis({})}
                         className="mt-4 bg-accent-600 hover:bg-accent-700"
                       >
-                        Analyze CV
+                        Analyze Resume
                       </Button>
                     )}
                   </div>
@@ -1589,7 +1589,7 @@ const CareerAssistant = () => {
                         </StatusMessage>
                       ) : skillGaps.length === 0 ? (
                         <StatusMessage tone="success">
-                          Your CV covers all core required skills for{" "}
+                          Your resume covers all core required skills for{" "}
                           <strong>{activeDomainLabel}</strong>.
                         </StatusMessage>
                       ) : (
@@ -1763,7 +1763,7 @@ const CareerAssistant = () => {
                       No saved scan history yet
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
-                      Every CV analysis you run while signed in is saved here
+                      Every resume analysis you run while signed in is saved here
                       automatically.
                     </p>
                   </div>
@@ -1779,7 +1779,7 @@ const CareerAssistant = () => {
                           ? "PDF"
                           : item.source === "docx"
                             ? "DOCX"
-                            : !item.resumeId && item.fileName === "Pasted CV Text"
+                            : !item.resumeId && item.fileName === "Pasted Resume Text" || item.fileName === "Pasted CV Text"
                               ? "Pasted Text"
                               : "Saved Resume";
 
@@ -1793,7 +1793,7 @@ const CareerAssistant = () => {
                               <p className="truncate text-sm font-bold text-slate-900">
                                 {item.fileName ||
                                   item.selectedDomain ||
-                                  "CV Scan"}
+                                  "Resume Scan"}
                               </p>
                               <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
                                 {sourceLabel}

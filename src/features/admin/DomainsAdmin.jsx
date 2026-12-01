@@ -74,7 +74,7 @@ const CreateDomainModal = ({
       onClose={onClose}
       busy={busy}
       title="New domain"
-      description="Create a career domain with benchmark skills for CV analysis and gap detection."
+      description="Create a career domain with benchmark skills for resume analysis and gap detection."
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
@@ -308,7 +308,7 @@ const DomainDetail = ({ name, onChanged }) => {
       <Card className="p-5">
         <h3 className="text-sm font-bold text-slate-900">Add Skills</h3>
         <p className="mb-4 mt-0.5 text-xs text-slate-500">
-          New benchmark skills apply immediately to CV analysis and gap reports.
+          New benchmark skills apply immediately to resume analysis and gap reports.
         </p>
         <form onSubmit={submitAdd} noValidate>
           <SkillRowsEditor
@@ -389,7 +389,7 @@ const DomainsAdmin = () => {
       <PageHeader
         eyebrow="Career Data"
         title="Domains & skills"
-        description="Benchmark skills per career domain powering CV detection and readiness reports."
+        description="Benchmark skills per career domain powering resume detection and readiness reports."
         actions={
           <Button size="sm" onClick={() => setParams({ new: "1" })}>
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
