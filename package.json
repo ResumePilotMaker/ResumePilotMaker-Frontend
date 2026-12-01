@@ -19,15 +19,22 @@
     "test:desktop": "node --test electron/urlPolicy.test.js electron/apiClient.test.js electron/appConfig.test.js electron/auth.test.js electron/data.test.js electron/pdf.test.js electron/accountAdmin.test.js"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@fontsource-variable/source-serif-4": "^5.3.1",
+    "@fontsource/dm-sans": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/merriweather": "^5.3.0",
     "@tailwindcss/vite": "^4.3.3",
     "axios": "^1.19.0",
+    "lucide-react": "^1.79.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-hot-toast": "^2.6.0",
     "react-icons": "^5.7.0",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.11.0",
-    "react-toastify": "^11.1.0",
     "remark-gfm": "^4.0.1",
     "tailwindcss": "^4.3.3"
   },
@@ -52,7 +59,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },
@@ -72,12 +81,15 @@
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
-    "electron": "^44.9.1",
-    "electron-builder": "^26.15.3",
+    "concurrently": "^10.0.7",
+    "cross-env": "^10.1.0",
+    "electron": "^44.11.6",
+    "electron-builder": "^26.18.0",
     "eslint": "^10.8.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",
     "globals": "^17.7.0",
-    "vite": "^8.2.0"
+    "vite": "^8.2.0",
+    "wait-on": "^9.5.1"
   }
 }

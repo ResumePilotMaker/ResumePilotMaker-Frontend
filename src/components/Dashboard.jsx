@@ -1,34 +1,66 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  FaArrowRight,
-  FaBriefcase,
-  FaCheckCircle,
-  FaEdit,
-  FaFileAlt,
-  FaPalette,
-  FaPlus,
-  FaSearch,
-  FaUserCircle,
-} from "react-icons/fa";
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  FileText,
+  Layers,
+  Plus,
+  Radar,
+  Sparkles,
+} from "lucide-react";
 import { useResume } from "../contex/resumeContext";
-import { Card, Button } from "./common/ui";
-import { resolveTemplate, TEMPLATES } from "../utils/templates";
+import { careerApi } from "../services/platform";
+import {
+  LAYOUT_LABELS,
+  TEMPLATES,
+  normalizeTemplateMeta,
+  resolveTemplate,
+  resolveTemplateDesign,
+} from "../utils/templates";
+import { Button, Card } from "./common/ui";
+import { Spinner } from "./common/feedback";
+import TemplateThumbnail from "./templates/TemplateThumbnail";
 
-const formatDate = (value) => {
-  if (!value) return "Not updated yet";
+const STARTER_LAYOUTS = ["sidebar-left", "swiss-minimal", "executive"];
+
+const formatShortDate = (value, prefix = "Updated") => {
+  if (!value) return `${prefix} recently`;
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Not updated yet";
-  return `Updated ${date.toLocaleDateString(undefined, {
+  if (Number.isNaN(date.getTime())) return `${prefix} recently`;
+  return `${prefix} ${date.toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
-    year: "numeric",
   })}`;
+};
+
+const normalizeGapItem = (gap) => {
+  if (typeof gap === "string") {
+    return { skill: gap, priority: "Medium" };
+  }
+  return {
+    skill: gap?.skill || gap?.name || "",
+    priority: gap?.priority || gap?.proficiency_level || "Medium",
+  };
+};
+
+const priorityPillClass = (priority) => {
+  const p = String(priority || "").toLowerCase();
+  if (p === "high") return "border-rose-200 bg-rose-50 text-rose-700";
+  if (p === "medium") return "border-amber-200 bg-amber-50 text-amber-800";
+  return "border-slate-200 bg-slate-50 text-slate-700";
 };
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user, resumes, templates, isAuthenticated, authchecked } = useResume();
+
+  const [historyState, setHistoryState] = useState({
+    loading: true,
+    latest: null,
+    history: [],
+  });
 
   useEffect(() => {
     if (authchecked && !isAuthenticated) {
@@ -36,13 +68,46 @@ const Dashboard = () => {
     }
   }, [authchecked, isAuthenticated, navigate]);
 
+  useEffect(() => {
+    if (!authchecked || !isAuthenticated) return undefined;
+    let cancelled = false;
+
+    const loadHistory = async () => {
+      try {
+        const res = await careerApi.getHistory(5);
+        if (cancelled) return;
+        setHistoryState({
+          loading: false,
+          latest: res?.data?.latest || null,
+          history: Array.isArray(res?.data?.history) ? res.data.history : [],
+        });
+      } catch {
+        if (!cancelled) {
+          setHistoryState({ loading: false, latest: null, history: [] });
+        }
+      }
+    };
+
+    loadHistory();
+    return () => {
+      cancelled = true;
+    };
+  }, [authchecked, isAuthenticated]);
+
+  const latestAnalysis = historyState.latest;
+
+  const latestGaps = useMemo(() => {
+    const raw = latestAnalysis?.skillGaps || latestAnalysis?.skill_gaps || [];
+    return raw.map(normalizeGapItem).filter((item) => Boolean(item.skill));
+  }, [latestAnalysis]);
+
   const profileCompletion = useMemo(() => {
     const checks = [
       Boolean(user?.name),
       Boolean(user?.email),
       resumes.length > 0,
       resumes.some((resume) => Boolean(resume.personalInfo?.role)),
-      resumes.some((resume) => Boolean(resume.skills)),
+      resumes.some((resume) => Boolean(String(resume.skills || "").trim())),
     ];
     return Math.round((checks.filter(Boolean).length / checks.length) * 100);
   }, [resumes, user]);
@@ -55,196 +120,461 @@ const Dashboard = () => {
             new Date(b.updatedAt || b.createdAt || 0) -
             new Date(a.updatedAt || a.createdAt || 0),
         )
-        .slice(0, 3),
+        .slice(0, 4),
     [resumes],
   );
-  const templateCount = templates.length || Object.keys(TEMPLATES).length;
+
+  const activeTemplates = useMemo(() => {
+    const source =
+      Array.isArray(templates) && templates.length > 0
+        ? templates
+        : Object.values(TEMPLATES);
+    return source
+      .filter((t) => t?.isActive !== false)
+      .map(normalizeTemplateMeta);
+  }, [templates]);
+
+  const starterTemplates = useMemo(() => {
+    const picked = [];
+    const usedIds = new Set();
+
+    for (const layout of STARTER_LAYOUTS) {
+      const match = activeTemplates.find(
+        (t) => resolveTemplateDesign(t).layout === layout && !usedIds.has(t.id),
+      );
+      if (match) {
+        picked.push(match);
+        usedIds.add(match.id);
+      }
+    }
+
+    for (const template of activeTemplates) {
+      if (picked.length >= 3) break;
+      if (!usedIds.has(template.id)) {
+        picked.push(template);
+        usedIds.add(template.id);
+      }
+    }
+    return picked;
+  }, [activeTemplates]);
 
   if (!authchecked || !isAuthenticated) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+        <Spinner label="Loading workspace..." />
       </div>
     );
   }
 
+  const firstName = user?.name?.trim()?.split(/\s+/)[0] || "there";
+  const latestDomain =
+    latestAnalysis?.selectedDomain || latestAnalysis?.detectedDomain || "";
+  const readinessScore = latestAnalysis
+    ? Math.round(Number(latestAnalysis.readinessScore ?? 0))
+    : null;
+  const topMatchScore = latestAnalysis
+    ? Math.round(Number(latestAnalysis.topMatchScore ?? 0))
+    : null;
+
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
-      <header className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-blue-600">
-            Your workspace
-          </p>
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
-            Welcome back, {user?.name?.split(" ")[0] || "there"}
+          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Welcome back, {firstName}
           </h1>
-          <p className="mt-2 text-slate-500">
-            Keep your resume ready for the next opportunity.
+          <p className="mt-1 text-sm text-slate-500">
+            Manage your resumes, track CV readiness, and close missing skills from one
+            workspace.
           </p>
         </div>
-        <Link to="/templates">
-          <Button>
-            <FaPlus />
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => navigate("/career-assistant")}
+          >
+            <Radar className="h-4 w-4 text-accent-600" aria-hidden="true" />
+            Analyze CV
+          </Button>
+          <Button type="button" onClick={() => navigate("/editor/new")}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
             Create resume
           </Button>
-        </Link>
+        </div>
       </header>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section
+        aria-label="Workspace metrics"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <Card className="p-5">
-          <div className="flex items-start justify-between">
+          <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-sm font-medium text-slate-500">Your resumes</p>
-              <p className="mt-2 text-3xl font-black text-slate-900">{resumes.length}</p>
+              <p className="text-xs font-medium text-slate-500">Saved Resumes</p>
+              <p className="font-display mt-1.5 text-2xl font-bold tabular-nums text-slate-900">
+                {resumes.length}
+              </p>
             </div>
-            <span className="rounded-xl bg-blue-50 p-3 text-blue-600">
-              <FaFileAlt />
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+              <FileText className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
           <Link
             to="/my-resumes"
-            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand-600 transition hover:text-brand-700"
           >
-            View all resumes <FaArrowRight className="text-xs" />
+            View all <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         </Card>
 
         <Card className="p-5">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm font-medium text-slate-500">Profile readiness</p>
-              <p className="mt-2 text-3xl font-black text-slate-900">{profileCompletion}%</p>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-slate-500">CV Readiness</p>
+              <p
+                className={`font-display mt-1.5 text-2xl font-bold tabular-nums ${
+                  readinessScore !== null ? "text-emerald-700" : "text-slate-400"
+                }`}
+              >
+                {readinessScore !== null ? `${readinessScore}%` : "—"}
+              </p>
             </div>
-            <span className="rounded-xl bg-emerald-50 p-3 text-emerald-600">
-              <FaUserCircle />
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-50 text-accent-600">
+              <Radar className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>
-          <div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-100">
+          <p className="mt-3 truncate text-xs text-slate-500">
+            {latestDomain || (
+              <Link
+                to="/career-assistant"
+                className="font-semibold text-accent-600 hover:underline"
+              >
+                Run your first scan
+              </Link>
+            )}
+          </p>
+        </Card>
+
+        <Card className="p-5">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-xs font-medium text-slate-500">Priority Skill Gaps</p>
+              <p
+                className={`font-display mt-1.5 text-2xl font-bold tabular-nums ${
+                  latestAnalysis
+                    ? latestGaps.length > 0
+                      ? "text-amber-600"
+                      : "text-emerald-700"
+                    : "text-slate-400"
+                }`}
+              >
+                {latestAnalysis ? latestGaps.length : "—"}
+              </p>
+            </div>
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="mt-3 text-xs text-slate-500">
+            {latestAnalysis
+              ? latestGaps.length > 0
+                ? "From latest CV scan"
+                : "No missing gaps found"
+              : "No gaps checked yet"}
+          </p>
+        </Card>
+
+        <Card className="p-5">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-xs font-medium text-slate-500">Profile Readiness</p>
+              <p className="font-display mt-1.5 text-2xl font-bold tabular-nums text-slate-900">
+                {profileCompletion}%
+              </p>
+            </div>
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+          <div className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
             <div
               className="h-full rounded-full bg-emerald-500 transition-all"
               style={{ width: `${profileCompletion}%` }}
             />
           </div>
         </Card>
-
-        <Card className="p-5">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm font-medium text-slate-500">Templates available</p>
-              <p className="mt-2 text-3xl font-black text-slate-900">{templateCount}</p>
-            </div>
-            <span className="rounded-xl bg-violet-50 p-3 text-violet-600">
-              <FaPalette />
-            </span>
-          </div>
-          <Link
-            to="/templates"
-            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-violet-600 hover:text-violet-700"
-          >
-            Browse templates <FaArrowRight className="text-xs" />
-          </Link>
-        </Card>
       </section>
 
-      <section className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <Card className="overflow-hidden">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-            <div>
-              <h2 className="font-bold text-slate-900">Recent resumes</h2>
-              <p className="mt-1 text-sm text-slate-500">Pick up where you left off.</p>
+      <section className="grid gap-6 lg:grid-cols-12">
+        <Card className="flex min-w-0 flex-col justify-between overflow-hidden lg:col-span-7">
+          <div>
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">Recent resumes</h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Pick up right where you left off.
+                </p>
+              </div>
+              <Link
+                to="/my-resumes"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 transition hover:text-brand-700"
+              >
+                View all <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
             </div>
-            <Link to="/my-resumes" className="text-sm font-semibold text-blue-600">
-              View all
-            </Link>
+
+            {recentResumes.length > 0 ? (
+              <div className="divide-y divide-slate-100">
+                {recentResumes.map((resume) => {
+                  const template = resolveTemplate(resume.templateId, templates);
+                  return (
+                    <div
+                      key={resume._id}
+                      className="flex items-center gap-3.5 px-5 py-3.5 transition hover:bg-slate-50/80"
+                    >
+                      <Link
+                        to={`/editor/${resume._id}`}
+                        className="flex min-w-0 flex-1 items-center gap-3.5"
+                      >
+                        <TemplateThumbnail template={template} compact />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-slate-900">
+                            {resume.title || "Untitled Resume"}
+                          </p>
+                          <p className="mt-0.5 truncate text-xs text-slate-500">
+                            {template.name} · {formatShortDate(resume.updatedAt)}
+                          </p>
+                        </div>
+                      </Link>
+
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <Link
+                          to={`/editor/${resume._id}`}
+                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-brand-300 hover:text-brand-700"
+                        >
+                          Edit
+                        </Link>
+                        <Link
+                          to="/career-assistant"
+                          state={{ resumeId: resume._id }}
+                          className="hidden rounded-lg border border-accent-200 bg-accent-50 px-2.5 py-1.5 text-xs font-semibold text-accent-700 transition hover:bg-accent-100 sm:inline-flex"
+                        >
+                          Analyze
+                        </Link>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="px-6 py-12 text-center">
+                <span className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                  <FileText className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <p className="mt-3 text-sm font-bold text-slate-900">No resumes yet</p>
+                <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-slate-500">
+                  Pick one of 6 distinct A4 layouts to build your first resume in minutes.
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                  <Button type="button" size="sm" onClick={() => navigate("/editor/new")}>
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Create first resume
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => navigate("/templates")}
+                  >
+                    <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                    Browse templates
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
 
-          {recentResumes.length > 0 ? (
-            <div className="divide-y divide-slate-100">
-              {recentResumes.map((resume) => {
-                const template = resolveTemplate(resume.templateId, templates);
-                return (
-                  <Link
-                    key={resume._id}
-                    to={`/editor/${resume._id}`}
-                    className="flex items-center gap-4 px-5 py-4 transition hover:bg-slate-50"
-                  >
-                    <span className={`h-12 w-10 shrink-0 rounded-md ${template.styling.canvas}`} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold text-slate-900">
-                        {resume.title || "Untitled Resume"}
-                      </span>
-                      <span className="mt-1 block text-xs text-slate-500">
-                        {template.name} · {formatDate(resume.updatedAt)}
-                      </span>
-                    </span>
-                    <FaArrowRight className="text-sm text-slate-300" />
-                  </Link>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="px-5 py-12 text-center">
-              <FaFileAlt className="mx-auto text-3xl text-slate-300" />
-              <p className="mt-3 font-semibold text-slate-800">No resumes yet</p>
-              <p className="mt-1 text-sm text-slate-500">
-                Start with a template and create your first resume.
-              </p>
-              <Link to="/templates" className="mt-5 inline-block">
-                <Button variant="secondary">
-                  <FaPalette />
-                  Browse templates
-                </Button>
+          {recentResumes.length > 0 && (
+            <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3 text-xs">
+              <span className="text-slate-500">Tailoring for a different role?</span>
+              <Link
+                to="/editor/new"
+                className="inline-flex items-center gap-1 font-semibold text-brand-600 transition hover:text-brand-700"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                New resume
               </Link>
             </div>
           )}
         </Card>
 
-        <Card className="flex flex-col justify-between bg-linear-to-br from-slate-900 to-blue-950 p-6 text-white">
+        <Card className="flex min-w-0 flex-col justify-between p-5 lg:col-span-5">
           <div>
-            <span className="inline-flex rounded-xl bg-white/10 p-3 text-blue-200">
-              <FaBriefcase />
-            </span>
-            <h2 className="mt-5 text-xl font-bold">Career Assistant</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-300">
-              Soon you will be able to drop a CV, explore relevant jobs, and
-              understand which skills to build next.
-            </p>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-sm font-bold text-slate-900">Latest CV Analysis</h2>
+              <Link
+                to="/career-assistant"
+                className="text-xs font-semibold text-accent-600 transition hover:text-accent-700"
+              >
+                CV Analyzer
+              </Link>
+            </div>
+
+            {historyState.loading ? (
+              <div className="space-y-3">
+                <div className="h-20 animate-pulse rounded-xl bg-slate-100" />
+                <div className="h-12 animate-pulse rounded-xl bg-slate-100" />
+                <div className="h-10 animate-pulse rounded-lg bg-slate-100" />
+              </div>
+            ) : latestAnalysis ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-accent-100 bg-accent-50/50 p-3.5">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-600">
+                      Detected Career Track
+                    </p>
+                    <p className="mt-0.5 truncate text-sm font-bold text-slate-900">
+                      {latestDomain || "General Track"}
+                    </p>
+                    <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                      {formatShortDate(latestAnalysis.createdAt, "Scanned")}
+                      {latestAnalysis.fileName ? ` · ${latestAnalysis.fileName}` : ""}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="font-display text-2xl font-bold tabular-nums text-emerald-700">
+                      {readinessScore}%
+                    </p>
+                    <p className="text-[11px] font-medium text-slate-500">Readiness</p>
+                  </div>
+                </div>
+
+                {latestGaps.length > 0 ? (
+                  <div>
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      Top priority gaps to add
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {latestGaps.slice(0, 4).map((gap) => (
+                        <span
+                          key={gap.skill}
+                          className={`rounded-md border px-2.5 py-1 text-xs font-semibold ${priorityPillClass(
+                            gap.priority,
+                          )}`}
+                        >
+                          {gap.skill}
+                          {gap.priority ? ` · ${gap.priority}` : ""}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
+                    Your latest CV matches the core required skills for this track.
+                  </p>
+                )}
+
+                {latestAnalysis.topJobTitle && (
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        Top Matched Circular
+                      </p>
+                      <p className="truncate font-semibold text-slate-900">
+                        {latestAnalysis.topJobTitle}
+                        {latestAnalysis.topJobCompany
+                          ? ` · ${latestAnalysis.topJobCompany}`
+                          : ""}
+                      </p>
+                    </div>
+                    {topMatchScore !== null && topMatchScore > 0 && (
+                      <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                        {topMatchScore}% fit
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-accent-200 bg-accent-50/40 px-5 py-7 text-center">
+                <span className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-100 text-accent-700">
+                  <Sparkles className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <p className="mt-3 text-sm font-bold text-slate-900">
+                  No CV analysis yet
+                </p>
+                <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-slate-500">
+                  Upload a PDF or DOCX—or scan one of your saved resumes—to see your
+                  readiness score, matched openings, and missing skills.
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => navigate("/career-assistant")}
+                  className="mt-4 bg-accent-600 hover:bg-accent-700"
+                >
+                  Run first CV analysis
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Button>
+              </div>
+            )}
           </div>
-          <div className="mt-8 space-y-3">
-            <div className="flex items-center gap-3 text-sm text-slate-200">
-              <FaCheckCircle className="text-emerald-400" />
-              Job matching workspace
-            </div>
-            <div className="flex items-center gap-3 text-sm text-slate-200">
-              <FaCheckCircle className="text-emerald-400" />
-              Skill gap insights
-            </div>
-            <Button
-              variant="secondary"
-              className="mt-3 w-full border-white/20 bg-white/10 text-white hover:bg-white/20 focus:ring-white/20"
-              onClick={() => navigate("/career-assistant")}
+
+          {latestAnalysis && (
+            <Link
+              to="/career-assistant"
+              className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-accent-200 bg-accent-50 py-2 text-xs font-semibold text-accent-700 transition hover:bg-accent-100"
             >
-              <FaSearch />
-              Explore assistant
-            </Button>
-          </div>
+              Open full CV Analyzer report
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          )}
         </Card>
       </section>
 
-      <section className="mt-8 rounded-2xl border border-blue-100 bg-blue-50/70 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
-        <div>
-          <h2 className="font-bold text-slate-900">Make your next application stronger</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Choose a role-focused template and keep your resume ready to export.
-          </p>
+      <Card className="p-5">
+        <div className="mb-3.5 flex items-center justify-between gap-3">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Start fresh with a layout
+          </h2>
+          <Link
+            to="/templates"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 transition hover:text-brand-700"
+          >
+            All {activeTemplates.length} templates
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
-        <Link to="/editor/new" className="mt-4 inline-block sm:mt-0">
-          <Button variant="secondary">
-            <FaEdit />
-            Open editor
-          </Button>
-        </Link>
-      </section>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          {starterTemplates.map((template) => {
+            const design = resolveTemplateDesign(template);
+            const layoutLabel = LAYOUT_LABELS[design.layout] || "A4 Layout";
+            return (
+              <Link
+                key={template.id}
+                to={`/editor/new?template=${encodeURIComponent(template.id)}`}
+                className="group flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3 transition hover:border-brand-300 hover:bg-white"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <TemplateThumbnail template={template} compact />
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold text-slate-900">
+                      {template.name}
+                    </p>
+                    <p className="truncate text-[11px] text-slate-500">{layoutLabel}</p>
+                  </div>
+                </div>
+                <span className="shrink-0 text-xs font-semibold text-brand-600 transition group-hover:translate-x-0.5">
+                  Use →
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </Card>
     </main>
   );
 };

@@ -30,11 +30,6 @@ const validate = (form) => {
   return errors;
 };
 
-/**
- * Create / edit a job circular. On edit only changed fields are sent (the API
- * does partial updates). Skill suggestions come from the chosen domain's
- * benchmark skills so circulars and CV analysis use the same vocabulary.
- */
 const JobFormModal = ({ open, job, domains, onClose, onSubmit, busy, serverErrors = {} }) => {
   const isEdit = Boolean(job);
   const [form, setForm] = useState(() => toForm(job));

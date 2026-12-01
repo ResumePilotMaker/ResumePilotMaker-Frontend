@@ -1,288 +1,623 @@
-// Template catalogue.
-//
-// The map is keyed by the SAME value as each entry's `id`, and those ids match
-// the ones seeded in the backend (backend/data/templatesData.js). Previously
-// the keys and ids disagreed ("modern" -> id "modern", "china-tech-002" -> id
-// "charcoal"), so a URL such as /editor/new?template=china-executive-001 could
-// never be resolved. Keep the key and the id identical when adding templates.
-//
-// Colours use real Tailwind palette entries only. Classes like `bg-maroon-800`
-// or `bg-navy-900` do not exist, so they used to compile away to nothing and
-// left white text on a transparent header.
+export const FONT_STACKS = Object.freeze({
+  Inter: '"Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, sans-serif',
+  "Plus Jakarta Sans":
+    '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif',
+  "IBM Plex Sans": '"IBM Plex Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif',
+  "DM Sans": '"DM Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif',
+  "Source Serif 4":
+    '"Source Serif 4 Variable", "Source Serif 4", Georgia, Cambria, "Times New Roman", serif',
+  Merriweather: 'Merriweather, "Source Serif 4 Variable", Georgia, serif',
+});
+
+export const LAYOUT_LABELS = Object.freeze({
+  executive: "Executive Masthead",
+  "tech-compact": "Tech Compact",
+  "sidebar-left": "Two-Column Sidebar",
+  "editorial-split": "Editorial Split",
+  "classic-serif": "Classic Serif",
+  "swiss-minimal": "Swiss Rail",
+});
+
+export const TEMPLATE_SECTIONS = Object.freeze([
+  "summary",
+  "experiences",
+  "education",
+  "skills",
+  "projects",
+  "certifications",
+  "languages",
+  "customSections",
+]);
+
+export const DEFAULT_DESIGN = Object.freeze({
+  layout: "executive",
+  accent: "#2563EB",
+  accentSecondary: "#1E40AF",
+  surfaceTint: "#F8FAFC",
+  headerBg: "#0F172A",
+  headerText: "#FFFFFF",
+  fontHeading: "Plus Jakarta Sans",
+  fontBody: "Inter",
+  skillStyle: "tags",
+  density: "comfortable",
+  sectionOrder: [...TEMPLATE_SECTIONS],
+});
+
+const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
+
 export const TEMPLATES = {
   "china-executive-001": {
     id: "china-executive-001",
-    name: "China Executive Elite",
-    layoutStyle: "Modern • C-Suite",
+    name: "Executive Obsidian",
+    layoutStyle: "Executive • Masthead",
     category: "Executive",
-    tags: ["executive", "professional", "minimal", "dark-accent"],
+    tags: ["executive", "leadership", "ats-friendly", "c-suite"],
     description:
-      "Sophisticated template for C-suite executives with dark accent colors, perfect for senior management positions in China's top corporations.",
+      "Commanding executive layout with a deep obsidian masthead, gold accent rule, and balanced leadership hierarchy for directors, VPs, and C-suite leaders.",
     styling: {
       canvas: "bg-white shadow-2xl font-sans",
-      header: "bg-gray-900 text-white p-8",
-      name: "text-4xl font-bold tracking-wide",
-      role: "text-xl font-light text-gray-300 mt-2",
+      header: "bg-slate-900 text-white p-8 border-b-4 border-amber-500",
+      name: "text-3xl sm:text-4xl font-black tracking-tight text-white",
+      role: "text-base sm:text-lg font-medium text-amber-300 mt-1.5 tracking-wide",
       heading:
-        "text-lg font-semibold text-gray-800 border-b-2 border-gray-900 pb-2",
+        "text-xs font-extrabold uppercase tracking-widest text-slate-900 border-b-2 border-slate-900 pb-1.5",
       skillContainer: "flex flex-wrap gap-2 mt-3",
-      skillBadge: "bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm",
+      skillBadge:
+        "bg-slate-900 text-white px-3 py-1 rounded-md text-xs font-semibold tracking-wide",
+    },
+    design: {
+      layout: "executive",
+      accent: "#D97706",
+      accentSecondary: "#0F172A",
+      surfaceTint: "#F8FAFC",
+      headerBg: "#0F172A",
+      headerText: "#FFFFFF",
+      fontHeading: "Plus Jakarta Sans",
+      fontBody: "Inter",
+      skillStyle: "tags",
+      density: "comfortable",
+      sectionOrder: [
+        "summary",
+        "experiences",
+        "skills",
+        "education",
+        "projects",
+        "certifications",
+        "languages",
+        "customSections",
+      ],
     },
     previewImage: null,
     isActive: true,
-    version: 1,
-    popularity: 95,
+    version: 3,
+    popularity: 96,
   },
   "china-tech-002": {
     id: "china-tech-002",
-    name: "China Tech Innovator",
-    layoutStyle: "Modern • Gradient Accent",
+    name: "Silicon Valley Tech",
+    layoutStyle: "Compact • ATS Tech",
     category: "Tech",
-    tags: ["tech", "startup", "innovative", "gradient"],
+    tags: ["software", "engineering", "data-science", "ats-safe"],
     description:
-      "Dynamic template with gradient accents designed for software engineers, data scientists, and tech innovators in China's booming digital economy.",
+      "High-signal technical resume built for software engineers and architects, prioritizing skills and engineering projects in a dense ATS-friendly flow.",
     styling: {
-      canvas: "bg-gradient-to-br from-blue-50 to-purple-50 shadow-xl font-sans",
-      header: "bg-gradient-to-r from-blue-600 to-purple-600 text-white p-8",
-      name: "text-4xl font-bold tracking-tight",
-      role: "text-xl font-light text-blue-100 mt-2",
+      canvas: "bg-white shadow-xl font-sans",
+      header:
+        "bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white p-8",
+      name: "text-3xl sm:text-4xl font-black tracking-tight text-white",
+      role: "text-base sm:text-lg font-medium text-blue-100 mt-1.5",
       heading:
-        "text-lg font-semibold text-gray-800 border-b-2 border-blue-500 pb-2",
+        "text-xs font-extrabold uppercase tracking-widest text-indigo-700 border-b-2 border-indigo-500/80 pb-1.5",
       skillContainer: "flex flex-wrap gap-2 mt-3",
       skillBadge:
-        "bg-blue-100 text-blue-800 px-3 py-1 rounded-lg text-sm font-medium",
+        "bg-indigo-50 text-indigo-800 border border-indigo-200 px-3 py-1 rounded-lg text-xs font-semibold",
+    },
+    design: {
+      layout: "tech-compact",
+      accent: "#2563EB",
+      accentSecondary: "#4F46E5",
+      surfaceTint: "#EFF6FF",
+      headerBg: "#FFFFFF",
+      headerText: "#0F172A",
+      fontHeading: "IBM Plex Sans",
+      fontBody: "Inter",
+      skillStyle: "tags",
+      density: "compact",
+      sectionOrder: [
+        "summary",
+        "skills",
+        "experiences",
+        "projects",
+        "education",
+        "certifications",
+        "languages",
+        "customSections",
+      ],
     },
     previewImage: null,
     isActive: true,
-    version: 1,
-    popularity: 92,
+    version: 3,
+    popularity: 94,
   },
   "china-corporate-003": {
     id: "china-corporate-003",
-    name: "China Corporate Standard",
-    layoutStyle: "Classic • Blue Tones",
+    name: "Zurich Corporate",
+    layoutStyle: "2-Column • Sidebar",
     category: "Corporate",
-    tags: ["corporate", "traditional", "reliable", "blue"],
+    tags: ["corporate", "management", "operations", "consulting"],
     description:
-      "Clean corporate template with classic blue tones, widely accepted in Chinese state-owned enterprises and established corporations.",
+      "Structured two-column corporate resume pairing a crisp left profile sidebar with royal-navy accents for consulting, operations, and enterprise roles.",
     styling: {
       canvas: "bg-white shadow-lg font-sans",
-      header: "bg-blue-800 text-white p-6",
-      name: "text-3xl font-bold",
-      role: "text-lg font-light text-blue-200 mt-1",
+      header: "bg-blue-900 text-white p-7 border-b-4 border-blue-500",
+      name: "text-3xl font-bold tracking-tight text-white",
+      role: "text-base font-medium text-blue-200 mt-1",
       heading:
-        "text-base font-semibold text-gray-700 border-b-2 border-blue-600 pb-1",
-      skillContainer: "flex flex-wrap gap-1 mt-2",
-      skillBadge: "bg-blue-50 text-blue-700 px-2 py-1 rounded text-xs",
+        "text-xs font-bold uppercase tracking-wider text-blue-900 border-b-2 border-blue-700 pb-1.5",
+      skillContainer: "flex flex-wrap gap-1.5 mt-2.5",
+      skillBadge:
+        "bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-1 rounded-md text-xs font-semibold",
+    },
+    design: {
+      layout: "sidebar-left",
+      accent: "#1E3A8A",
+      accentSecondary: "#2563EB",
+      surfaceTint: "#F1F5F9",
+      headerBg: "#1E3A8A",
+      headerText: "#FFFFFF",
+      fontHeading: "Inter",
+      fontBody: "Inter",
+      skillStyle: "bordered",
+      density: "comfortable",
+      sectionOrder: [
+        "summary",
+        "experiences",
+        "education",
+        "projects",
+        "skills",
+        "certifications",
+        "languages",
+        "customSections",
+      ],
     },
     previewImage: null,
     isActive: true,
-    version: 1,
-    popularity: 88,
+    version: 3,
+    popularity: 90,
   },
   "china-creative-004": {
     id: "china-creative-004",
-    name: "China Creative Portfolio",
-    layoutStyle: "Creative • Vibrant",
+    name: "Studio Editorial",
+    layoutStyle: "Creative • Split Header",
     category: "Creative",
-    tags: ["creative", "design", "portfolio", "colorful"],
+    tags: ["design", "product", "ui-ux", "brand"],
     description:
-      "Vibrant template for designers, artists, and creative professionals in China's advertising and entertainment industries.",
+      "Modern editorial layout with an asymmetric split header, timeline accent rules, and generous breathing room for product designers and creative leads.",
     styling: {
       canvas: "bg-white shadow-2xl rounded-2xl overflow-hidden font-sans",
-      header: "bg-gradient-to-r from-pink-500 to-orange-400 text-white p-10",
-      name: "text-5xl font-black tracking-wider",
-      role: "text-xl font-light text-pink-100 mt-2",
-      heading: "text-xl font-bold text-gray-800 border-l-4 border-pink-500 pl-3",
-      skillContainer: "flex flex-wrap gap-3 mt-4",
+      header:
+        "bg-gradient-to-r from-rose-600 via-pink-600 to-orange-500 text-white p-8",
+      name: "text-4xl font-black tracking-tight text-white",
+      role: "text-lg font-medium text-rose-100 mt-1.5",
+      heading:
+        "text-sm font-extrabold uppercase tracking-wider text-slate-900 border-l-4 border-rose-500 pl-3 py-0.5",
+      skillContainer: "flex flex-wrap gap-2 mt-3",
       skillBadge:
-        "bg-pink-100 text-pink-700 px-4 py-2 rounded-full text-sm font-medium",
+        "bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full text-xs font-semibold",
+    },
+    design: {
+      layout: "editorial-split",
+      accent: "#E11D48",
+      accentSecondary: "#F97316",
+      surfaceTint: "#FFF1F2",
+      headerBg: "#FFFFFF",
+      headerText: "#0F172A",
+      fontHeading: "DM Sans",
+      fontBody: "Inter",
+      skillStyle: "pills",
+      density: "spacious",
+      sectionOrder: [
+        "summary",
+        "experiences",
+        "projects",
+        "skills",
+        "education",
+        "certifications",
+        "languages",
+        "customSections",
+      ],
     },
     previewImage: null,
     isActive: true,
-    version: 1,
-    popularity: 85,
+    version: 3,
+    popularity: 87,
   },
   "china-finance-005": {
     id: "china-finance-005",
-    name: "China Financial Professional",
-    layoutStyle: "Modern • Elegant",
+    name: "Wall Street Financial",
+    layoutStyle: "Classic • Serif",
     category: "Corporate",
-    tags: ["finance", "banking", "professional", "green"],
+    tags: ["finance", "banking", "accounting", "investment"],
     description:
-      "Elegant template with forest green accents, tailored for banking, finance, and investment professionals in China's financial hubs.",
+      "Traditional centered-masthead serif resume with refined emerald hairlines and inline skills tailored for banking, corporate finance, and auditing.",
     styling: {
-      canvas: "bg-gray-50 shadow-xl font-serif",
-      header: "bg-green-800 text-white p-7",
-      name: "text-3xl font-serif font-bold",
-      role: "text-lg font-light text-green-200 mt-1",
+      canvas: "bg-white shadow-xl font-serif",
+      header: "bg-emerald-900 text-white p-7 border-b-4 border-emerald-500",
+      name: "text-3xl font-serif font-bold tracking-tight text-white",
+      role: "text-base font-sans font-medium text-emerald-200 mt-1",
       heading:
-        "text-lg font-semibold text-gray-800 border-b-2 border-green-700 pb-2",
-      skillContainer: "flex flex-wrap gap-2 mt-3",
-      skillBadge: "bg-green-100 text-green-800 px-3 py-1 rounded-md text-sm",
+        "text-xs font-sans font-bold uppercase tracking-widest text-emerald-900 border-b-2 border-emerald-800 pb-1.5",
+      skillContainer: "flex flex-wrap gap-2 mt-3 font-sans",
+      skillBadge:
+        "bg-emerald-50 text-emerald-900 border border-emerald-200 px-3 py-1 rounded-md text-xs font-semibold",
+    },
+    design: {
+      layout: "classic-serif",
+      accent: "#065F46",
+      accentSecondary: "#047857",
+      surfaceTint: "#ECFDF5",
+      headerBg: "#FFFFFF",
+      headerText: "#0F172A",
+      fontHeading: "Source Serif 4",
+      fontBody: "Inter",
+      skillStyle: "inline",
+      density: "compact",
+      sectionOrder: [
+        "summary",
+        "experiences",
+        "education",
+        "certifications",
+        "skills",
+        "projects",
+        "languages",
+        "customSections",
+      ],
     },
     previewImage: null,
     isActive: true,
-    version: 1,
-    popularity: 87,
+    version: 3,
+    popularity: 89,
   },
   "china-academic-006": {
     id: "china-academic-006",
-    name: "China Academic Scholar",
-    layoutStyle: "Classic • Formal",
+    name: "Oxford Academic CV",
+    layoutStyle: "Classic • Scholarly",
     category: "Executive",
-    tags: ["academic", "research", "education", "maroon"],
+    tags: ["academic", "research", "faculty", "publications"],
     description:
-      "Formal academic template for professors, researchers, and educators in Chinese universities and research institutions.",
+      "Formal scholarly curriculum vitae putting Education and Research first, styled with classic serif typography and restrained crimson rules.",
     styling: {
       canvas: "bg-white shadow-lg font-serif",
-      header: "bg-red-900 text-white p-6",
-      name: "text-3xl font-serif font-bold",
-      role: "text-lg font-light text-red-200 mt-1",
+      header: "bg-red-950 text-white p-7 border-b-4 border-red-700",
+      name: "text-3xl font-serif font-bold tracking-wide text-white",
+      role: "text-base font-sans font-medium text-red-200 mt-1",
       heading:
-        "text-base font-semibold text-gray-700 border-b-2 border-red-800 pb-1",
-      skillContainer: "flex flex-wrap gap-1 mt-2",
-      skillBadge: "bg-red-50 text-red-900 px-2 py-1 rounded-sm text-xs",
+        "text-xs font-sans font-bold uppercase tracking-widest text-red-950 border-b-2 border-red-900 pb-1.5",
+      skillContainer: "flex flex-wrap gap-1.5 mt-2.5 font-sans",
+      skillBadge:
+        "bg-red-50 text-red-950 border border-red-200 px-2.5 py-1 rounded text-xs font-medium",
+    },
+    design: {
+      layout: "classic-serif",
+      accent: "#991B1B",
+      accentSecondary: "#7F1D1D",
+      surfaceTint: "#FEF2F2",
+      headerBg: "#FFFFFF",
+      headerText: "#1E293B",
+      fontHeading: "Merriweather",
+      fontBody: "Source Serif 4",
+      skillStyle: "inline",
+      density: "comfortable",
+      sectionOrder: [
+        "summary",
+        "education",
+        "experiences",
+        "projects",
+        "customSections",
+        "certifications",
+        "skills",
+        "languages",
+      ],
     },
     previewImage: null,
     isActive: true,
-    version: 1,
-    popularity: 82,
+    version: 3,
+    popularity: 84,
   },
   "china-sales-007": {
     id: "china-sales-007",
-    name: "China Sales Achiever",
-    layoutStyle: "Modern • High-Impact",
+    name: "Revenue & Growth",
+    layoutStyle: "2-Column • High-Impact",
     category: "Corporate",
-    tags: ["sales", "marketing", "dynamic", "orange"],
+    tags: ["sales", "marketing", "growth", "business-development"],
     description:
-      "High-impact template with orange accents for sales managers, marketing directors, and business development professionals.",
+      "Commercial two-column layout with warm terracotta sidebar accents built for account executives, growth marketers, and business development leads.",
     styling: {
       canvas: "bg-white shadow-xl font-sans",
-      header: "bg-gradient-to-r from-orange-600 to-red-600 text-white p-8",
-      name: "text-4xl font-bold",
-      role: "text-xl font-light text-orange-100 mt-2",
+      header:
+        "bg-gradient-to-r from-amber-600 via-orange-600 to-red-600 text-white p-8",
+      name: "text-3xl sm:text-4xl font-black tracking-tight text-white",
+      role: "text-base sm:text-lg font-medium text-amber-100 mt-1.5",
       heading:
-        "text-lg font-bold text-gray-800 border-b-4 border-orange-500 pb-2",
+        "text-xs font-extrabold uppercase tracking-wider text-slate-900 border-b-2 border-orange-500 pb-1.5",
       skillContainer: "flex flex-wrap gap-2 mt-3",
       skillBadge:
-        "bg-orange-100 text-orange-800 px-3 py-1 rounded-lg text-sm font-medium",
+        "bg-orange-50 text-orange-800 border border-orange-200 px-3 py-1 rounded-lg text-xs font-semibold",
+    },
+    design: {
+      layout: "sidebar-left",
+      accent: "#C2410C",
+      accentSecondary: "#EA580C",
+      surfaceTint: "#FFF7ED",
+      headerBg: "#9A3412",
+      headerText: "#FFFFFF",
+      fontHeading: "Plus Jakarta Sans",
+      fontBody: "Inter",
+      skillStyle: "bordered",
+      density: "comfortable",
+      sectionOrder: [
+        "summary",
+        "experiences",
+        "projects",
+        "education",
+        "skills",
+        "certifications",
+        "languages",
+        "customSections",
+      ],
     },
     previewImage: null,
     isActive: true,
-    version: 1,
-    popularity: 83,
+    version: 3,
+    popularity: 85,
   },
   "china-minimal-008": {
     id: "china-minimal-008",
-    name: "China Minimal Professional",
-    layoutStyle: "Minimal • Clean",
+    name: "Nordic Minimalist",
+    layoutStyle: "Swiss • Left Rail",
     category: "Tech",
-    tags: ["minimal", "clean", "modern", "monochrome"],
+    tags: ["minimal", "ats-friendly", "clean", "monochrome"],
     description:
-      "Ultra-minimalist template with monochrome design, popular among China's tech startups and modern professionals.",
+      "Swiss two-rail monochrome architecture pairing left-aligned section labels with crisp whitespace and zero visual noise.",
     styling: {
       canvas: "bg-white shadow-lg font-sans",
-      header: "bg-gray-50 border-b-2 border-gray-900 p-6 text-gray-900",
-      name: "text-4xl font-light tracking-wider",
-      role: "text-lg font-light text-gray-600 mt-1",
+      header: "bg-slate-50 border-b-2 border-slate-900 p-7 text-slate-900",
+      name: "text-3xl sm:text-4xl font-black tracking-tight text-slate-900",
+      role: "text-base font-semibold text-slate-600 mt-1",
       heading:
-        "text-sm font-bold text-gray-900 uppercase tracking-widest border-t-2 border-gray-900 pt-2",
-      skillContainer: "flex flex-wrap gap-2 mt-2",
+        "text-xs font-extrabold text-slate-900 uppercase tracking-widest border-b border-slate-300 pb-1.5",
+      skillContainer: "flex flex-wrap gap-2 mt-2.5",
       skillBadge:
-        "bg-gray-100 text-gray-700 px-2 py-1 text-xs uppercase tracking-wide",
+        "bg-white text-slate-800 border border-slate-300 px-2.5 py-1 rounded text-xs font-semibold",
+    },
+    design: {
+      layout: "swiss-minimal",
+      accent: "#0F172A",
+      accentSecondary: "#475569",
+      surfaceTint: "#F8FAFC",
+      headerBg: "#FFFFFF",
+      headerText: "#0F172A",
+      fontHeading: "Inter",
+      fontBody: "Inter",
+      skillStyle: "inline",
+      density: "spacious",
+      sectionOrder: [
+        "summary",
+        "experiences",
+        "projects",
+        "skills",
+        "education",
+        "certifications",
+        "languages",
+        "customSections",
+      ],
     },
     previewImage: null,
     isActive: true,
-    version: 1,
-    popularity: 90,
+    version: 3,
+    popularity: 92,
   },
   "china-healthcare-009": {
     id: "china-healthcare-009",
-    name: "China Healthcare Professional",
-    layoutStyle: "Modern • Trustworthy",
+    name: "Clinical & Healthcare",
+    layoutStyle: "2-Column • Clinical",
     category: "Executive",
-    tags: ["healthcare", "medical", "trust", "teal"],
+    tags: ["healthcare", "medical", "clinical", "biotech"],
     description:
-      "Trustworthy template with teal accents for medical professionals, healthcare administrators, and pharmaceutical executives.",
+      "Calm clinical two-column layout with soft teal sidebar highlighting credentials, certifications, and clinical experience.",
     styling: {
       canvas: "bg-white shadow-xl font-sans",
-      header: "bg-teal-700 text-white p-8",
-      name: "text-4xl font-bold",
-      role: "text-xl font-light text-teal-200 mt-2",
+      header: "bg-teal-800 text-white p-8 border-b-4 border-teal-400",
+      name: "text-3xl sm:text-4xl font-bold tracking-tight text-white",
+      role: "text-base sm:text-lg font-medium text-teal-100 mt-1.5",
       heading:
-        "text-lg font-semibold text-gray-800 border-b-2 border-teal-600 pb-2",
+        "text-xs font-bold uppercase tracking-widest text-teal-900 border-b-2 border-teal-700 pb-1.5",
       skillContainer: "flex flex-wrap gap-2 mt-3",
-      skillBadge: "bg-teal-50 text-teal-800 px-3 py-1 rounded-full text-sm",
+      skillBadge:
+        "bg-teal-50 text-teal-900 border border-teal-200 px-3 py-1 rounded-full text-xs font-semibold",
+    },
+    design: {
+      layout: "sidebar-left",
+      accent: "#0F766E",
+      accentSecondary: "#0D9488",
+      surfaceTint: "#F0FDFA",
+      headerBg: "#115E59",
+      headerText: "#FFFFFF",
+      fontHeading: "IBM Plex Sans",
+      fontBody: "Inter",
+      skillStyle: "bordered",
+      density: "comfortable",
+      sectionOrder: [
+        "summary",
+        "experiences",
+        "education",
+        "certifications",
+        "skills",
+        "projects",
+        "languages",
+        "customSections",
+      ],
     },
     previewImage: null,
     isActive: true,
-    version: 1,
-    popularity: 80,
+    version: 3,
+    popularity: 82,
   },
   "china-legal-010": {
     id: "china-legal-010",
-    name: "China Legal Counsel",
-    layoutStyle: "Classic • Authoritative",
+    name: "Chambers Legal Counsel",
+    layoutStyle: "Swiss • Legal Serif",
     category: "Executive",
-    tags: ["legal", "law", "formal", "navy"],
+    tags: ["legal", "counsel", "compliance", "policy"],
     description:
-      "Authoritative template with navy blue styling, designed for lawyers, legal professionals, and compliance officers.",
+      "Authoritative legal layout pairing serif headings with a clean left-rail structure designed for corporate counsel, compliance, and policy advisors.",
     styling: {
       canvas: "bg-white shadow-2xl font-serif",
-      header: "bg-blue-950 text-white p-6",
-      name: "text-3xl font-serif font-bold tracking-wide",
-      role: "text-lg font-light text-gray-300 mt-1",
+      header: "bg-slate-950 text-white p-7 border-b-4 border-blue-800",
+      name: "text-3xl font-serif font-bold tracking-wide text-white",
+      role: "text-base font-sans font-medium text-slate-300 mt-1",
       heading:
-        "text-base font-semibold text-gray-700 border-b-2 border-blue-900 pb-1",
-      skillContainer: "flex flex-wrap gap-1 mt-2",
+        "text-xs font-sans font-bold uppercase tracking-widest text-slate-900 border-b-2 border-slate-800 pb-1.5",
+      skillContainer: "flex flex-wrap gap-1.5 mt-2.5 font-sans",
       skillBadge:
-        "bg-blue-50 text-blue-900 px-2 py-1 rounded text-xs font-medium",
+        "bg-slate-100 text-slate-900 border border-slate-300 px-2.5 py-1 rounded text-xs font-semibold",
+    },
+    design: {
+      layout: "swiss-minimal",
+      accent: "#1E293B",
+      accentSecondary: "#1D4ED8",
+      surfaceTint: "#F8FAFC",
+      headerBg: "#FFFFFF",
+      headerText: "#0F172A",
+      fontHeading: "Source Serif 4",
+      fontBody: "Inter",
+      skillStyle: "inline",
+      density: "comfortable",
+      sectionOrder: [
+        "summary",
+        "experiences",
+        "education",
+        "certifications",
+        "skills",
+        "customSections",
+        "projects",
+        "languages",
+      ],
     },
     previewImage: null,
     isActive: true,
-    version: 1,
-    popularity: 78,
+    version: 3,
+    popularity: 80,
   },
 };
 
-// Used whenever the requested template is missing or unknown.
 export const DEFAULT_TEMPLATE_ID = "china-executive-001";
 
-// Styling fallbacks. A template coming from the API may omit individual keys,
-// and an undefined className would otherwise render as the string "undefined".
 const FALLBACK_STYLING = {
   canvas: "bg-white shadow-lg font-sans",
-  header: "bg-gray-900 text-white p-8",
+  header: "bg-slate-900 text-white p-8",
   name: "text-4xl font-bold",
-  role: "text-lg font-light text-gray-300 mt-1",
-  heading: "text-lg font-semibold text-gray-800 border-b-2 border-gray-900 pb-2",
+  role: "text-lg font-light text-slate-300 mt-1",
+  heading: "text-lg font-semibold text-slate-800 border-b-2 border-slate-900 pb-2",
   skillContainer: "flex flex-wrap gap-2 mt-3",
-  skillBadge: "bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm",
+  skillBadge: "bg-slate-200 text-slate-800 px-3 py-1 rounded-full text-sm",
 };
 
-/**
- * Resolve a template id to a template object.
- *
- * `apiTemplates` (when supplied) wins over the bundled catalogue so seeded or
- * newly added server-side designs are picked up without a redeploy. Unknown or
- * missing ids fall back to the default template rather than throwing, which is
- * what keeps a hand-edited URL from blanking the editor.
- */
+export const resolveTemplateDesign = (template) => {
+  const bundled = template?.id ? TEMPLATES[template.id]?.design : null;
+  const raw = template?.design && typeof template.design === "object" ? template.design : {};
+  const merged = { ...DEFAULT_DESIGN, ...(bundled || {}), ...raw };
+
+  const order = Array.isArray(merged.sectionOrder)
+    ? [
+        ...new Set(merged.sectionOrder.filter((s) => TEMPLATE_SECTIONS.includes(s))),
+        ...TEMPLATE_SECTIONS.filter((s) => !merged.sectionOrder.includes(s)),
+      ]
+    : [...DEFAULT_DESIGN.sectionOrder];
+
+  return {
+    layout: merged.layout || DEFAULT_DESIGN.layout,
+    accent: HEX_COLOR.test(String(merged.accent || "")) ? merged.accent : DEFAULT_DESIGN.accent,
+    accentSecondary: HEX_COLOR.test(String(merged.accentSecondary || ""))
+      ? merged.accentSecondary
+      : DEFAULT_DESIGN.accentSecondary,
+    surfaceTint: HEX_COLOR.test(String(merged.surfaceTint || ""))
+      ? merged.surfaceTint
+      : DEFAULT_DESIGN.surfaceTint,
+    headerBg: HEX_COLOR.test(String(merged.headerBg || ""))
+      ? merged.headerBg
+      : DEFAULT_DESIGN.headerBg,
+    headerText: HEX_COLOR.test(String(merged.headerText || ""))
+      ? merged.headerText
+      : DEFAULT_DESIGN.headerText,
+    fontHeading: FONT_STACKS[merged.fontHeading] ? merged.fontHeading : DEFAULT_DESIGN.fontHeading,
+    fontBody: FONT_STACKS[merged.fontBody] ? merged.fontBody : DEFAULT_DESIGN.fontBody,
+    skillStyle: merged.skillStyle || DEFAULT_DESIGN.skillStyle,
+    density: merged.density || DEFAULT_DESIGN.density,
+    sectionOrder: order,
+  };
+};
+
+export const normalizeTemplateMeta = (template) => {
+  if (!template) return template;
+  const bundled = TEMPLATES[template.id];
+  const hasLegacyPrefix = /^china\s+/i.test(String(template.name || ""));
+  const name =
+    hasLegacyPrefix && bundled
+      ? bundled.name
+      : String(template.name || "").replace(/^China\s+/i, "");
+  const description =
+    hasLegacyPrefix && bundled
+      ? bundled.description
+      : String(template.description || "")
+          .replace(/\b(?:in\s+)?China(?:'s)?\b/gi, "")
+          .replace(/\bChinese\s+/gi, "")
+          .trim();
+  const layoutStyle =
+    bundled && (!template.layoutStyle || /^[a-z]+$/.test(template.layoutStyle))
+      ? bundled.layoutStyle
+      : template.layoutStyle;
+  const styling =
+    bundled && Number(template.version || 1) <= 1
+      ? { ...FALLBACK_STYLING, ...bundled.styling }
+      : { ...FALLBACK_STYLING, ...(bundled?.styling || {}), ...(template.styling || {}) };
+  const design = resolveTemplateDesign({
+    ...template,
+    design:
+      template.design && Object.keys(template.design).length > 0
+        ? template.design
+        : bundled?.design,
+  });
+
+  return {
+    ...template,
+    name,
+    description,
+    layoutStyle,
+    styling,
+    design,
+  };
+};
+
+export const formatTemplateSlug = (slug) =>
+  String(slug || "").replace(/^china-/i, "");
+
 export const resolveTemplate = (templateId, apiTemplates = []) => {
   const fromApi = Array.isArray(apiTemplates)
     ? apiTemplates.find((t) => t?.id === templateId)
     : null;
 
-  const template = fromApi || TEMPLATES[templateId] || TEMPLATES[DEFAULT_TEMPLATE_ID];
+  const template = normalizeTemplateMeta(
+    fromApi || TEMPLATES[templateId] || TEMPLATES[DEFAULT_TEMPLATE_ID],
+  );
 
   return {
     ...template,
     styling: { ...FALLBACK_STYLING, ...(template?.styling || {}) },
+    design: resolveTemplateDesign(template),
   };
 };
 
-/** True when the id maps to a real template. Used to warn on bad URLs. */
 export const isKnownTemplate = (templateId, apiTemplates = []) => {
   if (!templateId) return false;
   if (TEMPLATES[templateId]) return true;

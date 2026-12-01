@@ -1,14 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-// Every backend call is selected per platform: the browser uses axios, the
-// desktop app uses the preload bridge so the JWT never touches renderer
-// storage and no CORS exception is needed.
 import { authApi, resumeApi, templateApi } from "../services/platform";
 import { toast } from "react-hot-toast";
 import { ResumeContext } from "./resumeContext";
 
-// Turns an axios failure into something a user can act on. Without this every
-// problem collapses into the same vague "Failed to ..." text, which hides the
-// most common cause during development: the API server simply is not running.
 const describeApiError = (error, fallback) => {
   if (error?.response) {
     return error.response.data?.message || fallback;
@@ -30,27 +24,16 @@ export const ResumeProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const [authchecked, setAuthChecked] = useState(false);
 
-  // Mirrors `isAuthenticated` so `fetchResumes` can read the latest value
-  // without listing it as a dependency. Depending on the state directly would
-  // give the callback a new identity on every sign-in/sign-out and re-run the
-  // bootstrap effect below that consumes it.
   const isAuthenticatedRef = useRef(isAuthenticated);
   useEffect(() => {
     isAuthenticatedRef.current = isAuthenticated;
   }, [isAuthenticated]);
 
-  // Same trick for the open resume, so `saveCurrentResume` and `deleteResume`
-  // can read it without taking a dependency on it.
   const currentResumeRef = useRef(currentResume);
   useEffect(() => {
     currentResumeRef.current = currentResume;
   }, [currentResume]);
 
-  // The three callbacks the bootstrap effect depends on are memoised with
-  // useCallback so the effect runs once instead of on every render. They are
-  // declared before the handlers that call them because the React Compiler
-  // cannot preserve memoization for a value that is referenced above its own
-  // declaration.
   const getCurrentUser = useCallback(async () => {
     try {
       const response = await authApi.getMe();
@@ -59,8 +42,6 @@ export const ResumeProvider = ({ children }) => {
       setIsAuthenticated(true);
       return userData;
     } catch (error) {
-      // A 401 simply means nobody is logged in yet. That is the normal
-      // state on a first visit, so it must not be reported as an error.
       if (error.response?.status !== 401) {
         setError(error);
         toast.error(describeApiError(error, "Failed to get current user"));
@@ -86,9 +67,6 @@ export const ResumeProvider = ({ children }) => {
     }
   }, []);
 
-  // Callers that have just signed in can pass `authed` explicitly to bypass the
-  // `isAuthenticated` state, which is still stale inside this closure until the
-  // next render. Everyone else gets the latest value from the ref.
   const fetchResumes = useCallback(async (authed) => {
     if (!(authed ?? isAuthenticatedRef.current)) {
       setResumes([]);
@@ -114,9 +92,6 @@ export const ResumeProvider = ({ children }) => {
       try {
         const response = await authApi.login({ email, password });
         const { user: userData, token } = response.data;
-        // Mirrors register(): the request interceptor reads this token from
-        // localStorage. Without it a logged-in user relied solely on the
-        // cookie, so the Authorization header was missing after any reload.
         if (token) {
           localStorage.setItem("token", token);
         }
@@ -143,16 +118,12 @@ export const ResumeProvider = ({ children }) => {
       try {
         const response = await authApi.register({ name, email, password });
 
-        // Extract data from response
         const { user, token, message } = response.data;
 
-        // If token exists, store it. The api request interceptor reads it from
-        // localStorage and sets the Authorization header on every request.
         if (token) {
           localStorage.setItem("token", token);
         }
 
-        // Update auth state
         setIsAuthenticated(true);
         setUser(user);
         await fetchResumes(true);
@@ -160,7 +131,6 @@ export const ResumeProvider = ({ children }) => {
 
         toast.success(message || "Registration successful");
 
-        // Return consistent response object
         return {
           success: true,
           message: message || "Registration successful",
@@ -170,12 +140,10 @@ export const ResumeProvider = ({ children }) => {
       } catch (error) {
         console.error("Registration error:", error);
 
-        // Handle different error scenarios
         let errorMessage = "Failed to register. Please try again.";
         let fieldErrors = [];
 
         if (error.response) {
-          // Server responded with error
           const data = error.response.data;
 
           if (data.errors && Array.isArray(data.errors)) {
@@ -185,24 +153,20 @@ export const ResumeProvider = ({ children }) => {
             errorMessage = data.message;
           }
 
-          // Handle specific status codes
           if (error.response.status === 400) {
             errorMessage = data.message || "Invalid registration data";
           } else if (error.response.status === 409) {
             errorMessage = "User already exists. Please login instead.";
           }
         } else if (error.request) {
-          // Request made but no response
           errorMessage = "No response from server. Please check your connection.";
         } else {
-          // Something else happened
           errorMessage = error.message || "An error occurred during registration";
         }
 
         toast.error(errorMessage);
         setError(error);
 
-        // Return consistent error response
         return {
           success: false,
           message: errorMessage,
@@ -215,8 +179,6 @@ export const ResumeProvider = ({ children }) => {
     },
     [fetchResumes, fetchTemplates],
   );
-  // Forgets the session in this client only. Used directly when the server
-  // has already invalidated it (e.g. after a password reset).
   const clearSession = useCallback(() => {
     localStorage.removeItem("token");
     setIsAuthenticated(false);
@@ -230,15 +192,11 @@ export const ResumeProvider = ({ children }) => {
       await authApi.logout();
       toast.success("Logout successful");
     } catch (error) {
-      // A 401 means the server already considers this session over (expired
-      // or revoked by a password change): that is still a successful logout.
       if (error?.response?.status !== 401) {
         setError(error);
         toast.error("Signed out on this device, but the server could not be reached");
       }
     } finally {
-      // Always drop the local session. Previously a failed request left the
-      // UI signed in with a dead token.
       clearSession();
     }
   }, [clearSession]);
@@ -258,9 +216,6 @@ export const ResumeProvider = ({ children }) => {
     }
   }, []);
 
-  // Must stay memoised: the editor loads a resume from an effect that lists
-  // this function as a dependency. An unstable identity there re-triggers the
-  // effect on every render and the editor never leaves its loading state.
   const fetchResume = useCallback(async (id) => {
     setLoading(true);
     try {
@@ -315,9 +270,28 @@ export const ResumeProvider = ({ children }) => {
     }
   }, []);
 
-  const deleteResume = useCallback(async (id) => {
-    if (!window.confirm("Are you sure you want to delete this resume?")) {
-      return;
+  const duplicateResume = useCallback(async (id) => {
+    try {
+      const response = await resumeApi.duplicateResume(id);
+      const created = response.data?.resume;
+      if (created) {
+        setResumes((prevResumes) => [created, ...prevResumes]);
+      }
+      toast.success("Resume duplicated");
+      return created || null;
+    } catch (error) {
+      setError(error);
+      toast.error(describeApiError(error, "Failed to duplicate resume"));
+      return null;
+    }
+  }, []);
+
+  const deleteResume = useCallback(async (id, options = {}) => {
+    if (
+      !options?.skipConfirm &&
+      !window.confirm("Are you sure you want to delete this resume?")
+    ) {
+      return false;
     }
     setLoading(true);
     try {
@@ -325,12 +299,13 @@ export const ResumeProvider = ({ children }) => {
       setResumes((prevResumes) =>
         prevResumes.filter((resume) => resume._id !== id),
       );
-      // Functional form keeps this callback free of a `currentResume` dep.
       setCurrentResume((cur) => (cur && cur._id === id ? null : cur));
-      toast.success("Resume deleted successfully");
+      toast.success("Resume deleted");
+      return true;
     } catch (error) {
       setError(error);
       toast.error(describeApiError(error, "Failed to delete resume"));
+      return false;
     } finally {
       setLoading(false);
     }
@@ -358,7 +333,6 @@ export const ResumeProvider = ({ children }) => {
         } else {
           setIsAuthenticated(false);
           setUser(null);
-          // Templates are public, so they can load for signed-out visitors too.
           await fetchTemplates();
         }
       } catch (error) {
@@ -366,7 +340,6 @@ export const ResumeProvider = ({ children }) => {
         setUser(null);
         setIsAuthenticated(false);
       } finally {
-        // Always flag the check as finished so guarded routes stop waiting.
         setAuthChecked(true);
       }
     };
@@ -374,9 +347,6 @@ export const ResumeProvider = ({ children }) => {
     checkAuth();
   }, [getCurrentUser, fetchResumes, fetchTemplates]);
 
-  // Memoised so the value only changes when actual state does. A fresh object
-  // literal here would re-render every consumer on each provider render, and
-  // any consumer effect depending on one of these functions would re-run.
   const value = useMemo(
     () => ({
       isAuthenticated,
@@ -408,6 +378,7 @@ export const ResumeProvider = ({ children }) => {
       fetchResume,
       createResume,
       updateResume,
+      duplicateResume,
       deleteResume,
       saveCurrentResume,
     }),
@@ -432,6 +403,7 @@ export const ResumeProvider = ({ children }) => {
       fetchResume,
       createResume,
       updateResume,
+      duplicateResume,
       deleteResume,
       saveCurrentResume,
     ],

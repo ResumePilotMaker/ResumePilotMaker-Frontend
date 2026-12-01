@@ -25,7 +25,7 @@ const setup = ({ chosenPath = "C:\\Users\\me\\Documents\\resume.pdf", pdf, write
     },
     renderPdf: async (job) => {
       calls.rendered.push(job);
-      return pdf ?? new Uint8Array([0x25, 0x50, 0x44, 0x46]); // "%PDF"
+      return pdf ?? new Uint8Array([0x25, 0x50, 0x44, 0x46]);
     },
     writeFile: async (filePath, data) => {
       if (writeError) throw writeError;
@@ -41,8 +41,6 @@ test("sanitizes a title into a safe file name", () => {
     sanitizePdfFilename("Senior Engineer: Alibaba | 2026"),
     "Senior Engineer Alibaba 2026.pdf",
   );
-  // Path separators must never survive: they would nest the save outside the
-  // directory the user picked.
   assert.equal(sanitizePdfFilename("../../etc/passwd"), "etc passwd.pdf");
   assert.equal(sanitizePdfFilename('a<b>c:d"e/f\\g|h?i*j'), "a b c d e f g h i j.pdf");
 });
@@ -110,7 +108,6 @@ test("writes the rendered PDF to the chosen path", async () => {
     fileName: "Senior Engineer Alibaba 2026.pdf",
     bytes: 4,
   });
-  // Finished jobs must not linger: the draft is user data kept in memory.
   assert.equal(jobs.size(), 0);
 });
 

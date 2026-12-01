@@ -1,12 +1,58 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-brand-50: #eef8fa;
+  --color-brand-100: #d5eef2;
+  --color-brand-200: #addce4;
+  --color-brand-300: #78c3d0;
+  --color-brand-400: #4aadbd;
+  --color-brand-500: #3299a8;
+  --color-brand-600: #3299a8;
+  --color-brand-700: #277c89;
+  --color-brand-800: #1f636e;
+  --color-brand-900: #174b54;
+  --color-brand-950: #0e3138;
+
+  --color-accent-50: #edf6fb;
+  --color-accent-100: #d7ebf6;
+  --color-accent-200: #b0d6ec;
+  --color-accent-300: #7cb9dc;
+  --color-accent-400: #4697c5;
+  --color-accent-500: #287ea6;
+  --color-accent-600: #216f94;
+  --color-accent-700: #1a5978;
+  --color-accent-800: #154760;
+  --color-accent-900: #10374b;
+  --color-accent-950: #0a2433;
+}
+
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
-  color: #0f172a;
-  background: #f8fafc;
+  --rp-primary: #3299a8;
+  --rp-primary-hover: #277c89;
+  --rp-primary-soft: #eef8fa;
+  --rp-accent: #216f94;
+  --rp-accent-soft: #edf6fb;
+  --rp-canvas: #f8fafc;
+  --rp-surface: #ffffff;
+  --rp-subtle: #f1f5f9;
+  --rp-border: #e2e8f0;
+  --rp-border-strong: #cbd5e1;
+  --rp-ink: #0f172a;
+  --rp-ink-secondary: #475569;
+  --rp-muted: #64748b;
+
+  font-family: var(--font-sans);
+  color: var(--rp-ink);
+  background: var(--rp-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 * {
@@ -18,7 +64,14 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background: #f8fafc;
+  background: var(--rp-canvas);
+  color: var(--rp-ink);
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
 }
 
 button,
@@ -30,6 +83,6 @@ select {
 }
 
 ::selection {
-  background: #dbeafe;
-  color: #1e3a8a;
+  background: #d5eef2;
+  color: #174b54;
 }

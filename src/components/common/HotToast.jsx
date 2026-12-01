@@ -1,61 +1,51 @@
-// components/HotToast.jsx
-import { Toaster } from 'react-hot-toast';
+import { Toaster } from "react-hot-toast";
 
-const HotToast = () => {
-  return (
-    <Toaster
-      position="top-right"
-      reverseOrder={false}
-      gutter={8}
-      containerClassName=""
-      containerStyle={{}}
-      toastOptions={{
-        // Default options
-        duration: 4000,
+const HotToast = () => (
+  <Toaster
+    position="top-right"
+    reverseOrder={false}
+    gutter={10}
+    toastOptions={{
+      duration: 3800,
+      style: {
+        background: "#ffffff",
+        color: "#0f172a",
+        padding: "12px 14px",
+        borderRadius: "10px",
+        border: "1px solid #e2e8f0",
+        boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04)",
+        fontSize: "13px",
+        fontWeight: "500",
+        maxWidth: "380px",
+      },
+      success: {
+        duration: 3000,
+        iconTheme: {
+          primary: "#059669",
+          secondary: "#ecfdf5",
+        },
         style: {
-          background: "#363636",
-          color: "#fff",
-          padding: "16px",
-          borderRadius: "8px",
-          boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
-          fontSize: "14px",
-          fontWeight: "500",
+          borderLeft: "3px solid #10b981",
         },
-        // Success toast options
-        success: {
-          duration: 3000,
-          iconTheme: {
-            primary: "#4ade80",
-            secondary: "#fff",
-          },
-          style: {
-            background: "#065f46",
-            border: "1px solid #34d399",
-          },
+      },
+      error: {
+        duration: 4500,
+        iconTheme: {
+          primary: "#dc2626",
+          secondary: "#fef2f2",
         },
-        // Error toast options
-        error: {
-          duration: 4000,
-          iconTheme: {
-            primary: "#ef4444",
-            secondary: "#fff",
-          },
-          style: {
-            background: "#7f1d1d",
-            border: "1px solid #f87171",
-          },
+        style: {
+          borderLeft: "3px solid #ef4444",
         },
-        // Loading toast options
-        loading: {
-          duration: Infinity,
-          style: {
-            background: "#1e293b",
-            border: "1px solid #60a5fa",
-          },
+      },
+      loading: {
+        duration: Infinity,
+        style: {
+          borderLeft: "3px solid #3299a8",
         },
-      }}
-    />
-  );
-};
+      },
+    }}
+  />
+);
 
 export default HotToast;

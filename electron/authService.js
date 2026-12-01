@@ -1,11 +1,3 @@
-/**
- * Main-process authentication.
- *
- * The renderer can ask "log me in", "who am I", and "log me out" — but it can
- * never read the JWT. The token is issued by Express, handed straight to the
- * encrypted store, and later attached as a Bearer header from here.
- */
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const asTrimmed = (value) => (typeof value === "string" ? value.trim() : "");
@@ -13,7 +5,6 @@ const asTrimmed = (value) => (typeof value === "string" ? value.trim() : "");
 const requireEmail = (email) => {
   const normalized = asTrimmed(email).toLowerCase();
   if (!EMAIL_PATTERN.test(normalized)) {
-    // Same wording as the API so the UI can show either message unchanged.
     throw new Error("Valid email is required");
   }
   return normalized;
@@ -29,10 +20,6 @@ const requirePassword = (password) => {
   return password;
 };
 
-/**
- * Validates the login payload from the renderer. Payloads cross an IPC
- * boundary, so they are treated as untrusted input, not as trusted objects.
- */
 export const validateLoginPayload = (payload) => {
   if (!payload || typeof payload !== "object") {
     throw new Error("Login details are required");
@@ -43,7 +30,6 @@ export const validateLoginPayload = (payload) => {
   };
 };
 
-/** Validates the register payload; the API enforces the same minimum length. */
 export const validateRegisterPayload = (payload) => {
   if (!payload || typeof payload !== "object") {
     throw new Error("Registration details are required");
@@ -62,12 +48,6 @@ export const validateRegisterPayload = (payload) => {
   return { name, email: requireEmail(payload.email), password };
 };
 
-/**
- * @param {object} options
- * @param {string} options.apiOrigin
- * @param {(url: string, options?: object) => Promise<any>} options.requestJson
- * @param {{ save(token: string): Promise<{persisted: boolean}>, load(): Promise<string|null>, clear(): Promise<void> }} options.store
- */
 export const createAuthService = ({ apiOrigin, requestJson, store }) => {
   const postJson = (path, body) =>
     requestJson(`${apiOrigin}${path}`, {
@@ -76,7 +56,6 @@ export const createAuthService = ({ apiOrigin, requestJson, store }) => {
       body: JSON.stringify(body),
     });
 
-  // Shared by login and register: both endpoints return { user, token }.
   const persistSession = async (data, fallbackMessage) => {
     if (!data?.token) {
       throw new Error("The server did not return a session token");
@@ -102,11 +81,6 @@ export const createAuthService = ({ apiOrigin, requestJson, store }) => {
       return persistSession(data, "Registered");
     },
 
-    /**
-     * Resolves the stored token against the API. A 401 means the token expired
-     * or was revoked, so the stored copy is discarded; any other failure (API
-     * down, 5xx) is surfaced instead of silently signing the user out.
-     */
     async getSession() {
       const token = await store.load();
       if (!token) return { user: null };
@@ -126,8 +100,6 @@ export const createAuthService = ({ apiOrigin, requestJson, store }) => {
     },
 
     async logout() {
-      // The API's JWTs are stateless, so dropping the local copy is the logout;
-      // there is no server-side session to revoke.
       await store.clear();
       return { success: true, message: "Logged out" };
     },

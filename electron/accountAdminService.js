@@ -1,13 +1,3 @@
-/**
- * Main-process access to the account and admin APIs.
- *
- * Same rules as dataService.js:
- *   - every capability is a named method (no "call any URL" escape hatch)
- *   - everything arriving over IPC is validated before it reaches a URL/body
- *   - the JWT never leaves the main process; when the API issues a new token
- *     (password change) it goes straight into the encrypted store
- */
-
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG_OR_UUID_PATTERN = /^[A-Za-z0-9_-]{1,191}$/;
 const TOKEN_PATTERN = /^[a-f0-9]{32,128}$/i;
@@ -49,7 +39,6 @@ const serialize = (payload, label = "payload") => {
   return body;
 };
 
-/** Builds a query string from an allow-list of keys only. */
 const toQuery = (params, allowedKeys) => {
   if (params === undefined || params === null) return "";
   requireObject(params, "filters");
@@ -66,12 +55,6 @@ const toQuery = (params, allowedKeys) => {
 
 const enc = encodeURIComponent;
 
-/**
- * @param {object} options
- * @param {string} options.apiOrigin
- * @param {(url: string, options?: object) => Promise<any>} options.requestJson
- * @param {{ load(): Promise<string|null>, save(token: string): Promise<unknown> }} options.store
- */
 export const createAccountAdminService = ({ apiOrigin, requestJson, store }) => {
   const authorized = async (path, { method = "GET", body } = {}) => {
     const token = await store.load();
@@ -103,7 +86,6 @@ export const createAccountAdminService = ({ apiOrigin, requestJson, store }) => 
       updateProfile: async (changes) =>
         authorized("/api/users/me", { method: "PUT", body: requireObject(changes, "profile") }),
 
-      /** The new token is stored here and never returned to the renderer. */
       changePassword: async (payload) => {
         const { current_password: currentPassword, new_password: newPassword } =
           requireObject(payload, "password change");
@@ -210,10 +192,6 @@ export const createAccountAdminService = ({ apiOrigin, requestJson, store }) => 
   };
 };
 
-/**
- * IPC channel table: channel -> [group, method]. main.js registers exactly
- * these, and preload.cjs exposes exactly these, so the three stay in sync.
- */
 export const ACCOUNT_ADMIN_CHANNELS = Object.freeze({
   "account:get-profile": ["account", "getProfile"],
   "account:update-profile": ["account", "updateProfile"],
