@@ -29,8 +29,6 @@ import RequireAuth from "./components/routing/RequireAuth";
 import { Spinner } from "./components/common/feedback";
 import { PERMISSIONS } from "./utils/roles";
 
-// Account and admin screens are code-split: most visitors never open them, so
-// they should not pay for them in the main bundle.
 const AccountPage = lazy(() => import("./features/account/AccountPage"));
 const ForgotPasswordPage = lazy(() => import("./features/account/ForgotPasswordPage"));
 const ResetPasswordPage = lazy(() => import("./features/account/ResetPasswordPage"));
@@ -58,11 +56,6 @@ const WORKSPACE_PREFIXES = [
   "/admin",
 ];
 
-// The packaged desktop app is served from file://, where the History API
-// resolves app paths against the drive root ("file:///C:/editor/new"). A
-// reload or a deep link then lands outside index.html and the app never
-// mounts. Hash routing keeps every route inside the page for that case only;
-// the web build keeps real, shareable URLs.
 const Router = window.location.protocol === "file:" ? HashRouter : BrowserRouter;
 
 const LayoutFrame = () => {
@@ -101,9 +94,6 @@ const LayoutFrame = () => {
   );
 };
 
-// Everything a person navigates: navbar/sidebar shell, toasts and the auth
-// bootstrap. The print route is deliberately outside this layout - it is
-// captured into a PDF by a hidden window and must contain nothing but the resume.
 const MainLayout = () => (
   <ResumeProvider>
     <LayoutFrame />
@@ -114,7 +104,6 @@ function App() {
   return (
     <Router>
       <Routes>
-        {/* Rendered alone: no navbar, no provider, no auth round trip. */}
         <Route path="/print/:id" element={<PrintResume />} />
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
@@ -123,23 +112,18 @@ function App() {
           <Route path="/templates" element={<Templates />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/career-assistant" element={<CareerAssistant />} />
-          {/* /editor/new?template=<id> starts a fresh resume, /editor/:id
-              reopens a saved one. Both render the same component. */}
           <Route path="/editor" element={<Navigate to="/editor/new" replace />} />
           <Route path="/editor/:id" element={<Editor />} />
           <Route path="/my-resumes" element={<MyResumes />} />
 
-          {/* Public account flows (targets of the links the API emails). */}
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/confirm-email" element={<ConfirmEmailPage />} />
 
-          {/* Signed-in user. */}
           <Route element={<RequireAuth />}>
             <Route path="/profile" element={<AccountPage />} />
           </Route>
 
-          {/* Admin console: admin + super admin; Users is super-admin only. */}
           <Route
             path="/admin"
             element={
@@ -162,8 +146,6 @@ function App() {
             />
           </Route>
           <Route path="/not-found" element={<NotFound />} />
-          {/* Must stay last: a leading "/*" would shadow every route above
-              it and send all navigation to the not-found page. */}
           <Route path="/*" element={<Navigate to="/not-found" replace />} />
         </Route>
       </Routes>

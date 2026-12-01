@@ -3,7 +3,6 @@ import { Button } from "../../components/common/ui";
 import { PROFICIENCY_LEVELS } from "./adminFormat";
 import { emptySkillRow } from "./skillRows";
 
-/** Editable list of { skill_name, proficiency_level } rows. */
 const SkillRowsEditor = ({ rows, onChange, error }) => {
   const update = (index, patch) =>
     onChange(rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));

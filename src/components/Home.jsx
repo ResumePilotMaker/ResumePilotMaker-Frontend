@@ -78,7 +78,6 @@ const Home = () => {
     domains: [],
   });
 
-  // Load real active job circulars & career domains from the public API.
   useEffect(() => {
     let cancelled = false;
 
@@ -120,7 +119,6 @@ const Home = () => {
     return layouts.size || 6;
   }, [activeTemplates]);
 
-  // Pick 4 templates that highlight distinct layout structures first.
   const featuredTemplates = useMemo(() => {
     const picked = [];
     const usedIds = new Set();
@@ -154,8 +152,6 @@ const Home = () => {
     );
   }, [activeTemplates, selectedHeroLayout]);
 
-  // Only pass real signed-in identity when the user has a substantial saved
-  // resume (never display gibberish/placeholder text from an empty draft).
   const substantialResume = useMemo(
     () =>
       isAuthenticated && Array.isArray(resumes)
@@ -166,7 +162,6 @@ const Home = () => {
   const realUserName = substantialResume?.personalInfo?.fullname?.trim() || "";
   const realUserRole = substantialResume?.personalInfo?.role?.trim() || "";
 
-  // Domains that have at least one active live job circular for the Analyzer preview tab.
   const previewDomains = useMemo(() => {
     const seen = new Set();
     const list = [];
@@ -223,13 +218,9 @@ const Home = () => {
 
   return (
     <div className="bg-slate-50 text-slate-900">
-      {/* =====================================================================
-          HERO — OPTION 1: SPLIT STUDIO SHOWCASE
-          ===================================================================== */}
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left Column: Value Proposition + 2 Clean CTAs */}
             <div className="space-y-6 lg:col-span-7">
               <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1 text-xs font-semibold text-brand-700">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -279,10 +270,8 @@ const Home = () => {
               </div>
             </div>
 
-            {/* Right Column: Interactive Live Product Frame */}
             <div className="lg:col-span-5">
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/5">
-                {/* Product Mode Tabs */}
                 <div
                   role="tablist"
                   aria-label="Preview ResumePilot tools"
@@ -493,9 +482,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* =====================================================================
-          REAL LIVE PLATFORM CAPABILITIES STRIP
-          ===================================================================== */}
       <section
         aria-label="Platform overview"
         className="border-b border-slate-200 bg-slate-50"
@@ -543,9 +529,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* =====================================================================
-          3-STEP WORKFLOW
-          ===================================================================== */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-16">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">
@@ -588,9 +571,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* =====================================================================
-          FEATURED TEMPLATES SHOWCASE (REAL MULTI-LAYOUT THUMBNAILS)
-          ===================================================================== */}
       <section className="border-t border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-16">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -661,9 +641,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* =====================================================================
-          CLEAN CLOSING CTA BANNER (NO FAKE 5-STAR RATING)
-          ===================================================================== */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200 bg-white p-7 shadow-xs sm:flex-row sm:items-center sm:p-9">
           <div className="max-w-xl">

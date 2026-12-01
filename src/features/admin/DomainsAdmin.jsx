@@ -18,7 +18,6 @@ import DomainSkillRow from "./DomainSkillRow";
 import SkillRowsEditor from "./SkillRowsEditor";
 import { emptySkillRow, toSkillsPayload, validateSkillRows } from "./skillRows";
 
-/** Stacked High/Medium/Low bar for a domain summary. */
 const LevelBar = ({ domain }) => {
   const total = domain.skill_count || 1;
   return (

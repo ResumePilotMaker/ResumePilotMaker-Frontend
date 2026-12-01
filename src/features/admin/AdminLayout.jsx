@@ -20,18 +20,11 @@ const linkClass = ({ isActive }) =>
       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
   }`;
 
-/**
- * Step F10 — Option 2: Clean Light Sub-Sidebar Admin Shell.
- *
- * Replaces the heavy dark secondary sidebar with a crisp Clean Studio light
- * rail and connects a live `/ready` MySQL connectivity indicator (no hardcoded
- * status text).
- */
 const AdminLayout = () => {
   const { user } = useResume();
   const role = getRole(user);
   const items = ADMIN_NAV.filter((item) => can(user, item.permission));
-  const [dbState, setDbState] = useState("checking"); // checking | connected | error
+  const [dbState, setDbState] = useState("checking");
 
   useEffect(() => {
     let cancelled = false;
@@ -75,7 +68,6 @@ const AdminLayout = () => {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start">
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs">
-            {/* Admin Identity Header */}
             <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-1.5 pb-3.5 pt-0.5 lg:flex-col lg:items-start">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -101,7 +93,6 @@ const AdminLayout = () => {
               </Badge>
             </div>
 
-            {/* Management Navigation */}
             <div className="pt-3">
               <p className="hidden px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 lg:block">
                 Management
@@ -119,7 +110,6 @@ const AdminLayout = () => {
               </nav>
             </div>
 
-            {/* Operator Footer (Desktop) */}
             <div className="mt-4 hidden border-t border-slate-100 pt-3.5 lg:block">
               <div className="flex items-center gap-2.5 px-1.5 pb-3">
                 {user?.avatarUrl ? (

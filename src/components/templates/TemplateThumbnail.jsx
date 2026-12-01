@@ -1,13 +1,5 @@
 import { FONT_STACKS, resolveTemplateDesign } from "../../utils/templates";
 
-/**
- * Miniature visual preview of a Precision SaaS CV template.
- *
- * Mirrors each template's genuine structural layout (`executive`, `tech-compact`,
- * `sidebar-left`, `editorial-split`, `classic-serif`, `swiss-minimal`) and hex
- * palette from `template.design`. Accepts optional real `name` and `role`
- * (never invents placeholder people).
- */
 const CompactThumbnail = ({ design }) => {
   if (design.layout === "sidebar-left") {
     return (
@@ -527,7 +519,6 @@ const TemplateThumbnail = ({
     );
   }
 
-  // Default: Executive Masthead (`executive`)
   return (
     <div
       data-thumb-layout="executive"

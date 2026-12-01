@@ -11,13 +11,6 @@ const LAYOUT_DISPLAY_OVERRIDE = {
   "china-legal-010": "Chambers Rail",
 };
 
-/**
- * Clearly labeled visual "CV Style" dropdown placed right next to Analyze CV.
- *
- * Shows a compact miniature layout swatch, style tag, layout name, and active
- * checkmark for every available template so users can visually pick their CV
- * style without losing any content.
- */
 const TemplatePickerDropdown = ({
   options,
   activeTemplate,

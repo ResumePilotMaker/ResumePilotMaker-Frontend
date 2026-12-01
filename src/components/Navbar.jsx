@@ -18,10 +18,6 @@ const navItemClass = ({ isActive }) =>
       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
   }`;
 
-/**
- * Clean Studio public top navigation bar (used on the landing page, auth
- * screens, and public template gallery for signed-out visitors).
- */
 const Navbar = () => {
   const navigate = useNavigate();
   const { logout, isAuthenticated, user } = useResume();
@@ -38,7 +34,6 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        {/* Brand */}
         <Link
           to="/"
           onClick={closeMenu}
@@ -53,7 +48,6 @@ const Navbar = () => {
           </span>
         </Link>
 
-        {/* Desktop Nav */}
         <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
           <NavLink to="/" end className={navItemClass}>
             Home
@@ -68,7 +62,6 @@ const Navbar = () => {
           </NavLink>
         </nav>
 
-        {/* Desktop Actions */}
         <div className="hidden items-center gap-2 md:flex">
           {isAuthenticated ? (
             <>
@@ -102,7 +95,6 @@ const Navbar = () => {
           )}
         </div>
 
-        {/* Mobile Menu Button */}
         <button
           type="button"
           className="inline-flex items-center justify-center rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 md:hidden"
@@ -115,7 +107,6 @@ const Navbar = () => {
         </button>
       </div>
 
-      {/* Mobile Dropdown */}
       {menuOpen && (
         <div
           id="public-mobile-nav"

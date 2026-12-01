@@ -6,7 +6,6 @@
   --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Primary Brand Theme — rgb(50, 153, 168) / #3299A8 */
   --color-brand-50: #eef8fa;
   --color-brand-100: #d5eef2;
   --color-brand-200: #addce4;
@@ -19,7 +18,6 @@
   --color-brand-900: #174b54;
   --color-brand-950: #0e3138;
 
-  /* Secondary / CV Analyzer Accent — Harmonized Deep Ocean Cerulean */
   --color-accent-50: #edf6fb;
   --color-accent-100: #d7ebf6;
   --color-accent-200: #b0d6ec;
@@ -34,7 +32,6 @@
 }
 
 :root {
-  /* Clean Studio Design Tokens — rgb(50, 153, 168) / #3299A8 */
   --rp-primary: #3299a8;
   --rp-primary-hover: #277c89;
   --rp-primary-soft: #eef8fa;

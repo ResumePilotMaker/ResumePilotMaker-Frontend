@@ -26,7 +26,6 @@ export const Spinner = ({ label = "Loading", className = "" }) => (
   </span>
 );
 
-/** Placeholder rows while a table loads. */
 export const SkeletonRows = ({ rows = 5, cols = 4 }) =>
   Array.from({ length: rows }, (_, r) => (
     <tr key={r} className="animate-pulse">
@@ -52,7 +51,6 @@ export const EmptyState = ({ icon: Icon = Inbox, title, description, action }) =
   </div>
 );
 
-/** Clean Studio page header used consistently across workspace & admin screens. */
 export const PageHeader = ({ eyebrow, title, description, actions }) => (
   <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>

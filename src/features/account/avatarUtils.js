@@ -1,10 +1,6 @@
 const MAX_DIMENSION = 256;
 const MAX_DATA_URL_LENGTH = 90000;
 
-/**
- * Reads an image File, center-crops it to a square (up to 256x256), and
- * encodes it as a compact WebP/JPEG data URL suitable for JSON storage.
- */
 export const resizeImageToDataUrl = (file) =>
   new Promise((resolve, reject) => {
     if (!file) {

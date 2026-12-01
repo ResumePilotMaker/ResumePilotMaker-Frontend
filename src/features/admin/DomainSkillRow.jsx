@@ -12,10 +12,6 @@ const pick = (skill) => ({
   is_core: Boolean(skill.is_core),
 });
 
-/**
- * One editable domain_skill row. Keeps its own draft and only sends changed
- * fields, plus supports deleting the benchmark skill cleanly.
- */
 const DomainSkillRow = ({ skill, onSave, onDelete, saving }) => {
   const [draft, setDraft] = useState(() => pick(skill));
   const original = pick(skill);

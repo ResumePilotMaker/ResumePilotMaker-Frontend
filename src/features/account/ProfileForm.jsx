@@ -38,13 +38,6 @@ const validate = ({ name, phone, location }) => {
   return errors;
 };
 
-/**
- * Single-source Profile & Photo editor.
- *
- * Profile photos save immediately via `accountApi.updateProfile({ avatar_url })`
- * so header, sidebar, and form stay in sync with zero duplicate uploaders.
- * Text fields track unsaved changes cleanly with Save / Discard actions.
- */
 const ProfileForm = ({ autoFocus, onSelectEmailTab }) => {
   const { user, setUser, resumes } = useResume();
   const [form, setForm] = useState(() => fromUser(user));
@@ -55,7 +48,6 @@ const ProfileForm = ({ autoFocus, onSelectEmailTab }) => {
 
   const original = fromUser(user);
 
-  // Only changed text fields are sent (the API accepts partial updates).
   const changes = Object.fromEntries(
     Object.entries(form)
       .map(([key, value]) => [key, key === "bio" ? value : value.trim()])
@@ -166,7 +158,6 @@ const ProfileForm = ({ autoFocus, onSelectEmailTab }) => {
         description="Update your photo, display name, and contact details used across ResumePilot."
       />
 
-      {/* Unified Single-Source Profile Photo Strip */}
       <div className="mb-6 flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center">
         <div className="flex min-w-0 items-center gap-3.5">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-white bg-linear-to-br from-brand-600 to-accent-600 text-lg font-bold text-white shadow-sm">
@@ -236,7 +227,6 @@ const ProfileForm = ({ autoFocus, onSelectEmailTab }) => {
         </div>
       </div>
 
-      {/* Smart Prefill from Latest Resume */}
       {canPrefillFromResume && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-brand-200/80 bg-brand-50/60 px-4 py-3 text-xs">
           <span className="flex items-center gap-2 font-medium text-brand-950">
@@ -259,7 +249,6 @@ const ProfileForm = ({ autoFocus, onSelectEmailTab }) => {
         </div>
       )}
 
-      {/* Personal Details Grid */}
       <div className="grid gap-5 sm:grid-cols-2">
         <TextInput
           label="Full name"
@@ -326,7 +315,6 @@ const ProfileForm = ({ autoFocus, onSelectEmailTab }) => {
         />
       </div>
 
-      {/* Action Footer */}
       <div className="mt-8 flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-5">
         {dirty ? (
           <span className="mr-auto inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600">

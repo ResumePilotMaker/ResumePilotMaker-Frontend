@@ -1,12 +1,3 @@
-/**
- * Role & permission policy for the UI.
- *
- * Mirrors the backend rules (the server is still the authority: hiding a
- * button is UX, not security). Components and route guards ask
- * `can(user, PERMISSIONS.X)` instead of comparing role strings, so a change in
- * who may do what is a one-line edit here.
- */
-
 export const ROLES = Object.freeze({
   USER: "user",
   ADMIN: "admin",
@@ -19,7 +10,6 @@ export const ROLE_LABELS = Object.freeze({
   [ROLES.SUPER_ADMIN]: "Super admin",
 });
 
-/** Badge tone per role (see Badge in components/common/feedback). */
 export const ROLE_TONES = Object.freeze({
   [ROLES.USER]: "slate",
   [ROLES.ADMIN]: "indigo",
@@ -51,10 +41,8 @@ export const can = (user, permission) =>
 
 export const isSuperAdmin = (user) => getRole(user) === ROLES.SUPER_ADMIN;
 
-/** Roles a super admin may assign through the API. */
 export const ASSIGNABLE_ROLES = Object.freeze([ROLES.USER, ROLES.ADMIN]);
 
-/** "Jane Doe" -> "JD" for avatars. */
 export const initials = (name = "") =>
   String(name)
     .trim()

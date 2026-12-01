@@ -36,7 +36,6 @@ const DateChip = ({ value }) =>
     </span>
   ) : null;
 
-/** Precision SaaS hairline heading with accent typography & subtle divider. */
 const SectionHeading = ({ title, design, variant = "hairline" }) => {
   const headingStyle = {
     fontFamily: FONT_STACKS[design.fontHeading] || FONT_STACKS.Inter,
@@ -139,7 +138,6 @@ const SkillList = ({ skills, design, compact = false }) => {
     );
   }
 
-  // Default: Precision SaaS soft-tinted tags
   return (
     <div className={`flex flex-wrap ${compact ? "gap-1.5" : "gap-2"}`}>
       {skills.map((skill) => (
@@ -158,7 +156,6 @@ const SkillList = ({ skills, design, compact = false }) => {
   );
 };
 
-/** Renders the body content of any named section cleanly. */
 const SectionContent = ({ sectionKey, data, design, density }) => {
   const { summary, experiences, education, skills, projects, certifications, languages, customSections } = data;
 
@@ -275,7 +272,7 @@ const SectionContent = ({ sectionKey, data, design, density }) => {
 
     case "customSections":
       if (!customSections.length) return null;
-      return null; // Rendered individually so each custom block has its own heading
+      return null;
 
     default:
       return null;
@@ -298,7 +295,6 @@ const sectionHasContent = (key, data) => {
   return Array.isArray(data[key]) && data[key].length > 0;
 };
 
-/** Renders ordered sections in a standard vertical flow. */
 const OrderedSections = ({
   keys,
   data,
@@ -342,10 +338,6 @@ const OrderedSections = ({
   </div>
 );
 
-/* ==========================================================================
-   1. EXECUTIVE MASTHEAD (`executive`)
-   Dark executive masthead with thin accent bar + balanced single-column flow
-   ========================================================================== */
 export const ExecutiveLayout = ({ data, design }) => {
   const density = getDensity(design.density);
   const { personal, contactItems } = data;
@@ -393,11 +385,6 @@ export const ExecutiveLayout = ({ data, design }) => {
   );
 };
 
-/* ==========================================================================
-   2. TECH COMPACT (`tech-compact`)
-   Clean white top bar with crisp accent stripe, monospace contact metadata,
-   compact ATS density, and Skills/Projects prioritized cleanly.
-   ========================================================================== */
 export const TechCompactLayout = ({ data, design }) => {
   const density = getDensity(design.density);
   const { personal, contactItems } = data;
@@ -440,11 +427,6 @@ export const TechCompactLayout = ({ data, design }) => {
   );
 };
 
-/* ==========================================================================
-   3. TWO-COLUMN SIDEBAR (`sidebar-left`)
-   Genuine 34% tinted left column (Identity, Contact, Skills, Languages,
-   Certifications) + 66% white main column (Summary, Experience, Projects, Education).
-   ========================================================================== */
 export const SidebarLeftLayout = ({ data, design }) => {
   const density = getDensity(design.density);
   const { personal, contactItems, skills, languages, certifications } = data;
@@ -455,7 +437,6 @@ export const SidebarLeftLayout = ({ data, design }) => {
 
   return (
     <div className="grid min-h-[260mm] grid-cols-1 sm:grid-cols-[34%_66%] print:grid-cols-[34%_66%]">
-      {/* Left Tinted Sidebar */}
       <aside
         className="space-y-5 border-b border-slate-200 p-6 sm:border-b-0 sm:border-r print:border-b-0 print:border-r"
         style={{
@@ -528,7 +509,6 @@ export const SidebarLeftLayout = ({ data, design }) => {
         )}
       </aside>
 
-      {/* Main White Column */}
       <div
         className="bg-white p-6 text-slate-700 sm:p-7"
         style={{ borderTop: `4px solid ${design.accent}` }}
@@ -544,11 +524,6 @@ export const SidebarLeftLayout = ({ data, design }) => {
   );
 };
 
-/* ==========================================================================
-   3B. DARK SIDEBAR LEFT (`dark-sidebar-left`, e.g. Clinical & Healthcare)
-   Deep colored left credential column with crisp white typography + clean
-   white right main stream for clinical/medical/credential-heavy roles.
-   ========================================================================== */
 export const DarkSidebarLeftLayout = ({ data, design }) => {
   const density = getDensity(design.density);
   const { personal, contactItems, skills, languages, certifications } = data;
@@ -669,11 +644,6 @@ export const DarkSidebarLeftLayout = ({ data, design }) => {
   );
 };
 
-/* ==========================================================================
-   3C. BANNER + RIGHT SIDEBAR (`banner-right`, e.g. Revenue & Growth)
-   Full-width colored top banner paired with 65% main experience column on the
-   left and a warm 35% tinted highlights rail on the right.
-   ========================================================================== */
 export const BannerRightLayout = ({ data, design }) => {
   const density = getDensity(design.density);
   const { personal, contactItems, skills, languages, certifications, education } = data;
@@ -789,11 +759,6 @@ export const BannerRightLayout = ({ data, design }) => {
   );
 };
 
-/* ==========================================================================
-   4. EDITORIAL SPLIT HEADER (`editorial-split`)
-   Asymmetric 2-column header (display name left, accent-bordered contact right),
-   soft-tinted summary callout, left-accent editorial headings.
-   ========================================================================== */
 export const EditorialSplitLayout = ({ data, design }) => {
   const density = getDensity(design.density);
   const { personal, contactItems, summary } = data;
@@ -862,11 +827,6 @@ export const EditorialSplitLayout = ({ data, design }) => {
   );
 };
 
-/* ==========================================================================
-   5. CLASSIC SERIF (`classic-serif`)
-   Traditional centered serif masthead, restrained color rules, inline skills.
-   Honors sectionOrder (Academic puts Education & Research first!).
-   ========================================================================== */
 export const ClassicSerifLayout = ({ data, design, variant = "" }) => {
   const density = getDensity(design.density);
   const { personal, contactItems } = data;
@@ -938,11 +898,6 @@ export const ClassicSerifLayout = ({ data, design, variant = "" }) => {
   );
 };
 
-/* ==========================================================================
-   6. SWISS MINIMAL (`swiss-minimal`)
-   Architectural 24% left section-label rail + 76% right content column
-   separated by crisp hairline rules.
-   ========================================================================== */
 const SwissRailRow = ({ label, design, headingFont, children }) => (
   <div className="grid grid-cols-1 gap-2 border-t border-slate-200 pt-4 sm:grid-cols-[24%_76%] sm:gap-5 print:grid-cols-[24%_76%] print:gap-5">
     <h2

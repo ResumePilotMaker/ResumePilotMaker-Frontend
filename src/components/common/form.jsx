@@ -1,12 +1,6 @@
 import { useId, useState } from "react";
 import { Eye, EyeOff, X } from "lucide-react";
 
-/**
- * Clean Studio form primitives shared by Auth, Account, and Admin screens.
- * Every control is properly labelled, announces errors to screen readers
- * (`aria-invalid` + `aria-describedby`), and uses consistent visual tokens.
- */
-
 const controlClass = (error) =>
   `w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs transition placeholder:text-slate-400 focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 ${
     error
@@ -157,7 +151,6 @@ export const Select = ({
   </FormField>
 );
 
-/** Accessible on/off switch (role="switch"). */
 export const Toggle = ({ checked, onChange, label, description, disabled }) => (
   <label className={`flex items-start gap-3 ${disabled ? "opacity-60" : "cursor-pointer"}`}>
     <button
@@ -204,7 +197,6 @@ const STRENGTH = [
   { label: "Strong", bar: "bg-emerald-500", text: "text-emerald-700" },
 ];
 
-/** Password input with show/hide toggle and an optional 4-bar strength meter. */
 export const PasswordInput = ({
   label,
   labelRight,
@@ -280,11 +272,6 @@ export const PasswordInput = ({
   );
 };
 
-/**
- * Chip input for string lists (tags, required skills). Enter or comma adds,
- * Backspace on an empty box removes the last chip. `suggestions` feeds a
- * native datalist for autocomplete.
- */
 export const ChipInput = ({
   label,
   hint,

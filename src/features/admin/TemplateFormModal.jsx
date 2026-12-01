@@ -158,10 +158,6 @@ const ColorTokenField = ({ label, value, onChange, error }) => (
   </div>
 );
 
-/**
- * Create / edit a template with structured `design` tokens and an architectural
- * live preview (zero dummy personal data).
- */
 const TemplateFormModal = ({
   open,
   template,
@@ -283,7 +279,6 @@ const TemplateFormModal = ({
         noValidate
         className="grid gap-6 lg:grid-cols-12"
       >
-        {/* Left: Metadata & Visual Design Controls */}
         <div className="space-y-5 lg:col-span-7">
           <div className="grid gap-4 sm:grid-cols-2">
             <TextInput
@@ -375,7 +370,6 @@ const TemplateFormModal = ({
             </div>
           </div>
 
-          {/* Structured Visual Design Tokens */}
           <fieldset className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <legend className="text-xs font-bold uppercase tracking-wider text-slate-600">
@@ -464,7 +458,6 @@ const TemplateFormModal = ({
             </div>
           </fieldset>
 
-          {/* Collapsible Legacy CSS Slots */}
           <div className="rounded-xl border border-slate-200 bg-white">
             <button
               type="button"
@@ -544,7 +537,6 @@ const TemplateFormModal = ({
           </div>
         </div>
 
-        {/* Right: Live Structural Blueprint Preview (Zero dummy personal info) */}
         <div className="lg:col-span-5">
           <div className="sticky top-0 space-y-4 rounded-xl border border-slate-200 bg-slate-50/90 p-5">
             <div className="flex items-center justify-between">

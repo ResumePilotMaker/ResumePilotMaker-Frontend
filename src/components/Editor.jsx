@@ -57,10 +57,9 @@ const EditorContent = ({ id, templateParam, isNew }) => {
       : null,
   );
 
-  // Preview UI controls (local, never persisted)
-  const [previewZoom, setPreviewZoom] = useState(100); // 85 | 100
+  const [previewZoom, setPreviewZoom] = useState(100);
   const [showA4Fold, setShowA4Fold] = useState(false);
-  const [mobileTab, setMobileTab] = useState("edit"); // "edit" | "preview"
+  const [mobileTab, setMobileTab] = useState("edit");
 
   const templatesRef = useRef(templates);
   useEffect(() => {
@@ -235,7 +234,6 @@ const EditorContent = ({ id, templateParam, isNew }) => {
     }
   }, [isSaving, isDirty, resumeId, updateResume, createResume, resume, navigate]);
 
-  // Bind Ctrl+S / Cmd+S once via ref so typing never re-registers the listener.
   const saveRef = useRef(handleSave);
   useEffect(() => {
     saveRef.current = handleSave;
@@ -301,7 +299,6 @@ const EditorContent = ({ id, templateParam, isNew }) => {
     );
   }
 
-  // Derive visual save status strictly from live flags (fixes green Unsaved bug).
   const statusMeta = saveError
     ? { label: "Save failed", dot: "bg-red-500", text: "text-red-600" }
     : isSaving
@@ -317,10 +314,8 @@ const EditorContent = ({ id, templateParam, isNew }) => {
 
   return (
     <div className="resume-print-root flex min-h-[calc(100vh-3.5rem)] flex-col bg-slate-50">
-      {/* Editor Header Toolbar */}
       <header className="no-print sticky top-14 z-30 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3">
-          {/* Left: Back + Editable Title + Live Status */}
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <button
               type="button"
@@ -359,7 +354,6 @@ const EditorContent = ({ id, templateParam, isNew }) => {
             </div>
           </div>
 
-          {/* Right: Clearly Labeled CV Style Picker + Analyze CV + Export PDF + Save */}
           <div className="flex flex-wrap items-center gap-2">
             <TemplatePickerDropdown
               options={templateOptions}
@@ -405,7 +399,6 @@ const EditorContent = ({ id, templateParam, isNew }) => {
         </div>
       </header>
 
-      {/* Mobile Edit | Preview Switcher */}
       <div className="no-print border-b border-slate-200 bg-white px-4 py-2 lg:hidden">
         <div
           role="tablist"
@@ -441,9 +434,7 @@ const EditorContent = ({ id, templateParam, isNew }) => {
         </div>
       </div>
 
-      {/* Main 2-Column Clean Studio Classic Split */}
       <div className="mx-auto grid w-full max-w-[1600px] flex-1 lg:grid-cols-2 print:block">
-        {/* Left Column: All 9 Editable Sections */}
         <div
           className={`no-print min-w-0 border-slate-200 p-4 sm:p-5 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:border-r ${
             mobileTab === "edit" ? "block" : "hidden lg:block"
@@ -460,13 +451,11 @@ const EditorContent = ({ id, templateParam, isNew }) => {
           />
         </div>
 
-        {/* Right Column: Live A4 Preview Studio Frame */}
         <div
           className={`resume-print-surface min-w-0 flex-col bg-slate-100/90 lg:sticky lg:top-[7.75rem] lg:flex lg:max-h-[calc(100vh-8rem)] print:block ${
             mobileTab === "preview" ? "flex" : "hidden lg:flex"
           }`}
         >
-          {/* Slim Preview Control Bar */}
           <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/90 bg-white/90 px-4 py-2 text-xs backdrop-blur-xs">
             <span className="inline-flex min-w-0 items-center gap-2 font-semibold text-slate-800">
               <span
@@ -524,7 +513,6 @@ const EditorContent = ({ id, templateParam, isNew }) => {
             </div>
           </div>
 
-          {/* Scrollable A4 Sheet Stage */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-5 print:overflow-visible print:p-0">
             <div
               className="relative mx-auto transition-transform duration-150 print:transform-none"
@@ -560,9 +548,6 @@ const EditorContent = ({ id, templateParam, isNew }) => {
   );
 };
 
-/**
- * Remounts the editor whenever the target resume or requested template changes.
- */
 const Editor = () => {
   const { id } = useParams();
   const [searchParams] = useSearchParams();

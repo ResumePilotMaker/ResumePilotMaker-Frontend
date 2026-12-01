@@ -34,7 +34,7 @@ const JobsAdmin = () => {
   const [search, setSearch] = useState("");
   const [domain, setDomain] = useState("");
   const [status, setStatus] = useState("");
-  const [editing, setEditing] = useState(null); // null | "new" | job
+  const [editing, setEditing] = useState(null);
   const [toDelete, setToDelete] = useState(null);
   const openNew = params.get("new") === "1";
 

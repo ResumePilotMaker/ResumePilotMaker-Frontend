@@ -1,15 +1,8 @@
-/*
- * Print & A4 sheet styles shared by Electron's hidden `/print/:id` capture
- * window AND Web browser Print-to-PDF from the Resume Editor.
- */
-
 .cv-sheet {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
-/* WYSIWYG scaled A4 gallery cards: strip outer sheet chrome and keep true A4
-   multi-column structure even when viewed inside a narrow mobile viewport. */
 .cv-scaled-a4 > article {
   max-width: none;
   border: 0;
@@ -107,8 +100,6 @@
     box-shadow: none;
   }
 
-  /* When printing from the Web Editor, collapse app & editor chrome in flow so
-     multi-page A4 resumes paginate naturally without fixed-box clipping. */
   body.printing-resume .no-print {
     display: none !important;
   }

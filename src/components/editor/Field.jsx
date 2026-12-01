@@ -12,11 +12,6 @@ const TOOLBAR = [
   { key: "link", icon: Link2, title: "Link", prefix: "[", suffix: "](url)" },
 ];
 
-/**
- * Clean Studio labelled text input / markdown-capable textarea.
- *
- * Memoised so typing in one field never re-renders unrelated sections.
- */
 const Field = memo(function Field({
   label,
   value,

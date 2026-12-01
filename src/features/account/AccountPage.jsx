@@ -52,13 +52,6 @@ const formatDate = (value) => {
     : "—";
 };
 
-/**
- * Step F9 — Option 1: Clean Studio Vertical Settings (`/profile`).
- *
- * The active tab stays synced with the URL (`?tab=security`, `?tab=email`) so
- * reloads and deep links work seamlessly. Photo upload lives in a single
- * unified instant-save control inside ProfileForm (zero duplicate uploaders).
- */
 const AccountPage = () => {
   const { user } = useResume();
   const [params, setParams] = useSearchParams();
@@ -95,7 +88,6 @@ const AccountPage = () => {
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
-      {/* Clean Studio Page Header */}
       <header>
         <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           Profile &amp; Settings
@@ -105,10 +97,8 @@ const AccountPage = () => {
         </p>
       </header>
 
-      {/* Option 1: Left Vertical Settings Rail + Right Focused Panel */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <aside className="min-w-0 space-y-4 lg:col-span-4">
-          {/* Compact Identity Summary Card */}
           <Card className="min-w-0 space-y-4 p-5">
             <div className="flex items-center gap-3.5">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-linear-to-br from-brand-600 to-accent-600 text-base font-bold text-white shadow-2xs">
@@ -135,7 +125,6 @@ const AccountPage = () => {
               </div>
             </div>
 
-            {/* Compact Metadata */}
             <div className="space-y-1.5 border-t border-slate-100 pt-3.5 text-xs text-slate-500">
               <div className="flex items-center gap-2">
                 <Calendar
@@ -164,7 +153,6 @@ const AccountPage = () => {
               )}
             </div>
 
-            {/* Profile Completeness */}
             <div className="space-y-2.5 border-t border-slate-100 pt-3.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-700">
@@ -210,7 +198,6 @@ const AccountPage = () => {
             </div>
           </Card>
 
-          {/* Vertical Settings Navigation */}
           <Card className="min-w-0 p-1.5">
             <nav
               aria-label="Account settings"
@@ -266,7 +253,6 @@ const AccountPage = () => {
             </nav>
           </Card>
 
-          {/* Admin Console Shortcut */}
           {role !== "user" && (
             <Link
               to="/admin"
@@ -281,7 +267,6 @@ const AccountPage = () => {
           )}
         </aside>
 
-        {/* Right Active Settings Panel */}
         <Card
           className="min-w-0 p-5 sm:p-7 lg:col-span-8"
           role="tabpanel"

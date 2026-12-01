@@ -1,12 +1,3 @@
-/**
- * Preview-only realistic sample resumes & style classifications for the
- * Templates Gallery and Preview Modal.
- *
- * IMPORTANT: Data in this module is strictly read-only for template visual
- * previews. It is NEVER persisted to user resumes, never passed to `/editor/new`,
- * and never sent to the backend.
- */
-
 export const CV_STYLE_FILTERS = Object.freeze([
   "All",
   "Professional",
@@ -61,7 +52,6 @@ const TEMPLATE_STYLE_MAP = {
   },
 };
 
-/** Maps any template (built-in or admin-created) to clear user-facing CV styles. */
 export const getTemplateStyles = (template) => {
   if (template?.id && TEMPLATE_STYLE_MAP[template.id]) {
     return TEMPLATE_STYLE_MAP[template.id];
@@ -93,10 +83,6 @@ export const getTemplateStyles = (template) => {
   };
 };
 
-/**
- * Returns true when a user's saved resume has enough real body content to make
- * a meaningful layout preview (not just a blank or half-typed untitled draft).
- */
 export const hasSubstantialResumeContent = (resume) => {
   if (!resume) return false;
   const hasRow = (rows) =>
@@ -639,7 +625,6 @@ const SAMPLES_BY_ID = {
   },
 };
 
-/** Returns a realistic, role-tailored preview-only sample CV for any template. */
 export const getSampleResumeForTemplate = (template) => {
   if (template?.id && SAMPLES_BY_ID[template.id]) {
     return SAMPLES_BY_ID[template.id];

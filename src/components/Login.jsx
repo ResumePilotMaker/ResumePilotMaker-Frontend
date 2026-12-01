@@ -24,8 +24,6 @@ const Login = () => {
   const location = useLocation();
   const { isAuthenticated, login, loading } = useResume();
 
-  // Templates, Home, and Editor push `state.from` before redirecting here so
-  // the user returns straight to the page or template they chose.
   const from = location.state?.from || "/dashboard";
   const destinationLabel = describeDestination(from);
 
@@ -77,7 +75,6 @@ const Login = () => {
     setTouched({ email: true, password: true });
     if (newErrors.email || newErrors.password) return;
 
-    // login() surfaces the error toast; this drives the inline accessible alert.
     const user = await login(formData.email.trim(), formData.password);
     if (user) {
       navigate(from, { replace: true });

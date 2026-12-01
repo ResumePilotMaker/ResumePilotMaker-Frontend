@@ -46,10 +46,6 @@ const getLayoutDisplayLabel = (template, design) =>
   LAYOUT_LABELS[design.layout] ||
   "A4 Layout";
 
-/**
- * Builds the user's real resume payload when the user opts into "My Resume"
- * preview mode. Never injects sample personas into user resumes.
- */
 const buildUserPreviewResume = (selectedResume, user) => {
   if (selectedResume) {
     const normalized = normalizeResume(selectedResume);
@@ -87,15 +83,6 @@ const buildUserPreviewResume = (selectedResume, user) => {
   };
 };
 
-/**
- * Clean Studio Rich A4 Templates Gallery (Option 1).
- *
- * Shows realistic, role-tailored sample CVs by default so every template's
- * real layout, typography, and color structure is crystal-clear even when the
- * user has no saved resume yet or only an incomplete draft. Signed-in users
- * can toggle freely between "Template Samples" and "My Resume" both in the
- * gallery toolbar and directly inside the accessible Preview Modal.
- */
 const Templates = () => {
   const navigate = useNavigate();
   const { templates, resumes, user, isAuthenticated, loading } = useResume();
@@ -105,8 +92,7 @@ const Templates = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTemplate, setSelectedTemplate] = useState(null);
 
-  // Preview source defaults strictly to "sample" so templates never look blank.
-  const [previewMode, setPreviewMode] = useState("sample"); // "sample" | "user"
+  const [previewMode, setPreviewMode] = useState("sample");
   const [selectedResumeId, setSelectedResumeId] = useState("auto");
 
   const templateList = useMemo(
@@ -123,7 +109,6 @@ const Templates = () => {
     if (selectedResumeId !== "auto") {
       return resumes.find((r) => r._id === selectedResumeId) || resumes[0];
     }
-    // Prefer the first saved resume with substantial content when auto-selecting.
     return resumes.find(hasSubstantialResumeContent) || resumes[0];
   }, [resumes, selectedResumeId]);
 
@@ -192,7 +177,6 @@ const Templates = () => {
     return getSampleResumeForTemplate(template);
   };
 
-  // Selecting a template ALWAYS opens a clean blank editor draft — never sample data.
   const handleSelectTemplate = (templateId) => {
     const target = `/editor/new?template=${encodeURIComponent(templateId)}`;
     if (isAuthenticated) navigate(target);
@@ -230,7 +214,6 @@ const Templates = () => {
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
-      {/* Page Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -251,13 +234,11 @@ const Templates = () => {
         </p>
       </header>
 
-      {/* Filter & Preview Source Toolbar */}
       <section
         aria-label="Template filters and preview mode"
         className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs"
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          {/* Search */}
           <div className="relative min-w-0 flex-1">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -283,7 +264,6 @@ const Templates = () => {
             )}
           </div>
 
-          {/* Layout Structure Filter */}
           <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-medium text-slate-600">
             <SlidersHorizontal
               className="h-3.5 w-3.5 shrink-0 text-slate-400"
@@ -307,7 +287,6 @@ const Templates = () => {
             </select>
           </label>
 
-          {/* Preview Data Source Switcher (Template Samples vs My Resume) */}
           {isAuthenticated && (
             <div className="flex flex-wrap items-center gap-2">
               <div
@@ -367,7 +346,6 @@ const Templates = () => {
           )}
         </div>
 
-        {/* All 7 Style Filter Pills */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
           <div
             className="flex flex-wrap items-center gap-1.5"
@@ -403,7 +381,6 @@ const Templates = () => {
           </div>
         </div>
 
-        {/* Clear Sample vs User Data Transparency Line */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs text-slate-500">
           {isSampleMode ? (
             <span className="inline-flex items-center gap-1.5">
@@ -449,7 +426,6 @@ const Templates = () => {
         </div>
       </section>
 
-      {/* Gallery Grid */}
       {filteredTemplates.length === 0 ? (
         <Card className="px-6 py-16 text-center">
           <p className="text-base font-bold text-slate-900">
@@ -482,7 +458,6 @@ const Templates = () => {
                 className="group flex min-w-0 flex-col justify-between overflow-hidden transition hover:border-brand-300 hover:shadow-md"
               >
                 <div>
-                  {/* Real Scaled A4 Live Preview Stage */}
                   <div
                     role="button"
                     tabIndex={0}
@@ -510,7 +485,6 @@ const Templates = () => {
                     </div>
                   </div>
 
-                  {/* Clean Metadata Body */}
                   <div className="space-y-2 p-4 pb-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -551,7 +525,6 @@ const Templates = () => {
                   </div>
                 </div>
 
-                {/* Card Actions */}
                 <div className="flex gap-2 px-4 pb-4 pt-1">
                   <Button
                     type="button"
@@ -578,7 +551,6 @@ const Templates = () => {
         </div>
       )}
 
-      {/* Accessible Full Live A4 Preview Modal with Sample vs. My Resume Switcher */}
       <Modal
         open={Boolean(selectedTemplate)}
         onClose={() => setSelectedTemplate(null)}
@@ -613,7 +585,6 @@ const Templates = () => {
       >
         {selectedTemplate && selectedDesign && (
           <div className="grid gap-6 lg:grid-cols-12">
-            {/* Left: Full Live A4 ResumePreview + Live Sample/My-CV Toggle */}
             <div className="min-w-0 space-y-3 lg:col-span-8">
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs">
                 <span className="font-medium text-slate-600">
@@ -657,7 +628,6 @@ const Templates = () => {
               </div>
             </div>
 
-            {/* Right: Real Design Specifications & Actions */}
             <div className="flex min-w-0 flex-col justify-between gap-6 lg:col-span-4">
               <div className="space-y-5">
                 <div>

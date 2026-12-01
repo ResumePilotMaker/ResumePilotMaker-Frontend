@@ -65,7 +65,6 @@ const Register = () => {
       if (touched[name]) {
         nextErrors[name] = validateField(name, value, nextData);
       }
-      // Keep confirmPassword in sync whenever password is edited.
       if (name === "password" && touched.confirmPassword) {
         nextErrors.confirmPassword = validateField(
           "confirmPassword",
@@ -103,8 +102,6 @@ const Register = () => {
     });
     if (Object.keys(nextErrors).length > 0) return;
 
-    // ResumeContext.register() handles success/error toasts once; we only drive
-    // inline field & banner feedback here to prevent duplicate notifications.
     const result = await register(
       formData.name.trim(),
       formData.email.trim(),

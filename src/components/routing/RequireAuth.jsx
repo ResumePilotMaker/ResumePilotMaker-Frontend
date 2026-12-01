@@ -3,13 +3,6 @@ import { useResume } from "../../contex/resumeContext";
 import { can } from "../../utils/roles";
 import { AccessDenied, Spinner } from "../common/feedback";
 
-/**
- * Route guard. Waits for the session bootstrap, sends signed-out visitors to
- * /login (remembering where they were going) and, with `permission`, shows
- * "Access denied" to signed-in users whose role lacks it.
- *
- * UI guards are a convenience; the API enforces the same rules.
- */
 const RequireAuth = ({ permission, children }) => {
   const { authchecked, isAuthenticated, user } = useResume();
   const location = useLocation();

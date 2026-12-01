@@ -24,8 +24,6 @@ const LAYOUT_COMPONENTS = {
   "swiss-minimal": SwissMinimalLayout,
 };
 
-// Built-in visual layout specializations so every template in the catalog has
-// an unmistakable silhouette without altering backend layout token contracts.
 const TEMPLATE_VISUAL_OVERRIDES = {
   "china-sales-007": { component: BannerRightLayout, variant: "banner-right" },
   "china-healthcare-009": {
@@ -36,14 +34,6 @@ const TEMPLATE_VISUAL_OVERRIDES = {
   "china-legal-010": { component: SwissMinimalLayout, variant: "chambers" },
 };
 
-/**
- * Multi-layout A4 Resume renderer (Precision SaaS — Option 1).
- *
- * Reads structured design tokens from `template.design` (`layout`, hex palette,
- * bundled font pairings, `skillStyle`, `density`, `sectionOrder`) so switching
- * templates genuinely transforms layout, typography, and section priority while
- * keeping the user's real resume content untouched.
- */
 const ResumePreview = memo(function ResumePreview({ resume, template }) {
   const design = resolveTemplateDesign(template);
   const personal = resume?.personalInfo || {};

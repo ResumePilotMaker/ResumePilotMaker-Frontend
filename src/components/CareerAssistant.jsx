@@ -110,16 +110,6 @@ const buildTextSourceKey = (text) => {
   return `text:${trimmed.length}:${hash}`;
 };
 
-/**
- * Step F8 — Option 2: Sticky Intake Rail + Results Stage CV Analyzer.
- *
- * - Real saved resume selector & PDF/DOCX dropzone (zero mock scores or jargon)
- * - Dynamic Analyze CV / Re-analyze CV button based on whether the active CV
- *   matches the last analyzed CV
- * - Single Target Domain selector, dynamic Location filter from backend jobs
- * - Priority skill-gap cards with one-click `+ Add to Resume` persistence
- * - Saved Scan History (`GET /api/career/history` & `DELETE /api/career/history/:id`)
- */
 const CareerAssistant = () => {
   const locationRoute = useLocation();
   const routeState = locationRoute.state || null;
@@ -145,7 +135,7 @@ const CareerAssistant = () => {
   const [domains, setDomains] = useState([]);
   const [locations, setLocations] = useState([]);
 
-  const [activeTab, setActiveTab] = useState("jobs"); // jobs | gaps | history
+  const [activeTab, setActiveTab] = useState("jobs");
   const [query, setQuery] = useState("");
   const [locationFilter, setLocationFilter] = useState("All");
   const [mode, setMode] = useState("All");
@@ -203,7 +193,6 @@ const CareerAssistant = () => {
     [resumeOptions, effectiveSelectedResumeId],
   );
 
-  // Target saved resume for "+ Add to Resume" (must be a persisted resume with a real ID).
   const writableResume = useMemo(() => {
     if (selectedResume && selectedResume._id && selectedResume._id !== "__draft__") {
       return selectedResume;
@@ -216,9 +205,6 @@ const CareerAssistant = () => {
     return new Set(list.map((s) => s.toLowerCase()));
   }, [writableResume]);
 
-  // Fingerprint of the currently selected CV so the CTA dynamically shows
-  // "Analyze CV" for any new/unscanned CV and "Re-analyze CV" only when the
-  // currently displayed CV matches the active analysis.
   const currentSourceKey = useMemo(() => {
     if (effectiveSourceMode === "upload") {
       return buildFileSourceKey(uploadedFile);
@@ -247,7 +233,7 @@ const CareerAssistant = () => {
       const list = Array.isArray(res?.data?.history) ? res.data.history : [];
       setHistory(list);
     } catch {
-      // Keep UI usable even if history fetch fails quietly.
+      return;
     }
   }, [isAuthenticated]);
 
@@ -269,7 +255,7 @@ const CareerAssistant = () => {
         const list = Array.isArray(res?.data?.history) ? res.data.history : [];
         setHistory(list);
       } catch {
-        // Ignore transient history load failure.
+        return;
       } finally {
         if (!cancelled) setHistoryLoading(false);
       }
@@ -286,7 +272,6 @@ const CareerAssistant = () => {
     };
   }, [authchecked, isAuthenticated]);
 
-  // Fetch live jobs, domains, and dynamic locations from backend.
   useEffect(() => {
     if (
       skipNextJobsFetchRef.current &&
@@ -456,7 +441,6 @@ const CareerAssistant = () => {
     ],
   );
 
-  // Auto-run once when user arrives via "Analyze" from Dashboard, Editor, or My Resumes.
   useEffect(() => {
     if (autoAnalyzedRef.current) return undefined;
     if (!incomingResumeId && !incomingDraftResume) return undefined;
@@ -512,7 +496,6 @@ const CareerAssistant = () => {
     setUploadedFile(file);
     setRequestError("");
     setSkillsDirtySinceScan(false);
-    // Keep button dynamically as "Analyze CV" for the newly chosen file.
   };
 
   const handleDrop = (event) => {
@@ -705,7 +688,6 @@ const CareerAssistant = () => {
 
   return (
     <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
-      {/* Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -748,12 +730,9 @@ const CareerAssistant = () => {
         <StatusMessage tone="warning">{requestError}</StatusMessage>
       )}
 
-      {/* Option 2: Sticky Intake Rail (Left) + Results Stage (Right) */}
       <div className="grid items-start gap-6 lg:grid-cols-[310px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
-        {/* LEFT RAIL — Sticky CV Source, Domain & Extracted Skills */}
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-20">
           <Card className="space-y-4 p-4 sm:p-5">
-            {/* CV Source Switcher */}
             <div>
               <div
                 role="tablist"
@@ -805,7 +784,6 @@ const CareerAssistant = () => {
               </div>
             </div>
 
-            {/* Source Input Area */}
             {effectiveSourceMode === "resume" ? (
               resumeOptions.length > 0 ? (
                 <div>
@@ -969,7 +947,6 @@ const CareerAssistant = () => {
               </div>
             )}
 
-            {/* Single Target Domain Selector */}
             <div>
               <label
                 htmlFor="analyzer-domain-select"
@@ -997,7 +974,6 @@ const CareerAssistant = () => {
               </select>
             </div>
 
-            {/* Dynamic Primary Analyze / Re-analyze CTA */}
             <Button
               type="button"
               disabled={!canAnalyze}
@@ -1028,7 +1004,6 @@ const CareerAssistant = () => {
             )}
           </Card>
 
-          {/* Extracted CV Profile Card (Shown once an analysis exists) */}
           {analysis && (
             <Card className="space-y-3.5 p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1095,9 +1070,7 @@ const CareerAssistant = () => {
           )}
         </aside>
 
-        {/* RIGHT STAGE — Readiness KPIs & Tabbed Job Matches / Skill Gaps / History */}
         <section className="min-w-0 space-y-5">
-          {/* Readiness KPI Strip (Real results only — zero fake 67/100 initial score) */}
           {analysis ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Card className="min-w-0 p-4">
@@ -1179,9 +1152,7 @@ const CareerAssistant = () => {
             </Card>
           )}
 
-          {/* Main Tabbed Workspace Card */}
           <Card className="min-w-0 overflow-hidden">
-            {/* Tabs Bar */}
             <div
               role="tablist"
               aria-label="CV Analyzer sections"
@@ -1235,10 +1206,8 @@ const CareerAssistant = () => {
               )}
             </div>
 
-            {/* TAB 1: JOB MATCHES */}
             {activeTab === "jobs" && (
               <div className="space-y-4 p-4 sm:p-5">
-                {/* Filter Bar (No duplicate Domain dropdown!) */}
                 <div className="space-y-2.5">
                   <div className="relative">
                     <Search
@@ -1335,7 +1304,6 @@ const CareerAssistant = () => {
                   )}
                 </div>
 
-                {/* Job Results */}
                 {jobsLoading ? (
                   <div className="space-y-3" aria-busy="true">
                     {[0, 1, 2].map((i) => (
@@ -1433,7 +1401,6 @@ const CareerAssistant = () => {
                             </p>
                           )}
 
-                          {/* Required Skills */}
                           <div className="mt-3 flex flex-wrap gap-1.5">
                             {requiredSkills.map((reqSkill) => {
                               const isMatched =
@@ -1528,7 +1495,6 @@ const CareerAssistant = () => {
               </div>
             )}
 
-            {/* TAB 2: SKILL GAPS */}
             {activeTab === "gaps" && (
               <div className="space-y-5 p-4 sm:p-5">
                 {!analysis ? (
@@ -1557,7 +1523,6 @@ const CareerAssistant = () => {
                   </div>
                 ) : (
                   <>
-                    {/* Domain Summary + Proficiency Breakdown */}
                     {proficiencyBreakdown && (
                       <div className="space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1602,7 +1567,6 @@ const CareerAssistant = () => {
                       </div>
                     )}
 
-                    {/* Priority Skill Gaps List (Priority badges + "+ Add to Resume") */}
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -1700,7 +1664,6 @@ const CareerAssistant = () => {
                       )}
                     </div>
 
-                    {/* Recommended Next Steps */}
                     {Array.isArray(analysis.nextSteps) &&
                       analysis.nextSteps.length > 0 && (
                         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
@@ -1720,7 +1683,6 @@ const CareerAssistant = () => {
                         </div>
                       )}
 
-                    {/* Per-Job Skill Breakdown */}
                     {jobs.length > 0 && (
                       <div className="space-y-2.5 border-t border-slate-100 pt-4">
                         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -1780,7 +1742,6 @@ const CareerAssistant = () => {
               </div>
             )}
 
-            {/* TAB 3: SAVED SCAN HISTORY */}
             {activeTab === "history" && isAuthenticated && (
               <div className="p-4 sm:p-5">
                 {historyLoading ? (

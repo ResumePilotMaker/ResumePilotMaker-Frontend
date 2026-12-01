@@ -33,7 +33,6 @@ const SecurityForm = ({ autoFocus }) => {
       success: "Password changed",
       error: "Could not change your password",
       onSuccess: (data) => {
-        // The API revoked every older token and issued this one.
         applyReissuedToken(data?.token);
         setForm(EMPTY);
         setChangedAt(new Date());

@@ -1,16 +1,8 @@
 import { memo, useEffect, useRef, useState } from "react";
 import ResumePreview from "../editor/ResumePreview";
 
-// Exact 96dpi A4 paper width (210mm) so scaled previews match the real A4 sheet.
 const A4_WIDTH_PX = 794;
 
-/**
- * Renders the REAL `<ResumePreview />` scaled smoothly to fit any card width.
- *
- * Keeps 100% WYSIWYG fidelity across all 6 Precision SaaS layouts (Two-Column
- * Sidebar, Swiss Rail, Editorial Split, Classic Serif, Tech Compact, Executive)
- * without duplicating template layout logic.
- */
 const ScaledResumePreview = memo(function ScaledResumePreview({
   resume,
   template,

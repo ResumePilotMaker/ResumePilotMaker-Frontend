@@ -163,7 +163,6 @@ const AdminOverview = () => {
         <StatusMessage className="mb-6">{errors[0]}</StatusMessage>
       )}
 
-      {/* Primary Live KPI Grid */}
       <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         <StatCard
           icon={Palette}
@@ -214,7 +213,6 @@ const AdminOverview = () => {
         />
       </div>
 
-      {/* Template Adoption & Career Domain Breakdown */}
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 2xl:grid-cols-2">
         <Card className="flex min-w-0 flex-col justify-between overflow-hidden">
           <div>
@@ -386,7 +384,6 @@ const AdminOverview = () => {
         </Card>
       </div>
 
-      {/* Latest Job Circulars & Quick Actions */}
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Card className="min-w-0 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">

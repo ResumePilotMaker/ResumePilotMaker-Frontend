@@ -11,10 +11,6 @@ import {
 import { Badge } from "./common/feedback";
 import { PERMISSIONS, ROLE_LABELS, ROLE_TONES, can, getRole, initials } from "../utils/roles";
 
-/**
- * Account dropdown used in both the public navbar and the Clean Studio workspace
- * top bar. Closes on outside click, Escape, and navigation.
- */
 const UserMenu = ({ user, onLogout, onNavigate }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);

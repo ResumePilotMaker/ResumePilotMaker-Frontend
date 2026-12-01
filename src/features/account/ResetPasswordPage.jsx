@@ -25,7 +25,6 @@ const ResetPasswordPage = () => {
       success: "Password reset. Sign in with your new password.",
       error: "Could not reset your password",
       onSuccess: () => {
-        // The reset revoked every session, including this one if signed in.
         if (isAuthenticated) clearSession();
         navigate("/login", { replace: true });
       },
