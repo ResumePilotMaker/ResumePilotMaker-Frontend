@@ -57,7 +57,7 @@ const TemplatesAdmin = () => {
     [query.data],
   );
 
-  const visible = useMemo(() => {
+  const statusAndSearchTemplates = useMemo(() => {
     const term = search.trim().toLowerCase();
     return templates.filter(
       (t) =>
@@ -66,13 +66,31 @@ const TemplatesAdmin = () => {
             t.name,
             t.id,
             formatTemplateSlug(t.id),
+            t.category,
             t.description,
             ...(t.tags ?? []),
           ].some((v) => String(v ?? "").toLowerCase().includes(term))) &&
-        (!category || t.category === category) &&
         (!status || (status === "active" ? t.isActive : !t.isActive)),
     );
-  }, [templates, search, category, status]);
+  }, [templates, search, status]);
+
+  const categoryCounts = useMemo(() => {
+    const counts = { All: statusAndSearchTemplates.length };
+    for (const cat of TEMPLATE_CATEGORIES) {
+      counts[cat] = statusAndSearchTemplates.filter(
+        (t) => t.category === cat,
+      ).length;
+    }
+    return counts;
+  }, [statusAndSearchTemplates]);
+
+  const visible = useMemo(
+    () =>
+      statusAndSearchTemplates.filter(
+        (t) => !category || t.category === category,
+      ),
+    [statusAndSearchTemplates, category],
+  );
 
   const activeCount = useMemo(
     () => templates.filter((t) => t.isActive).length,
@@ -215,12 +233,10 @@ const TemplatesAdmin = () => {
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                   }`}
                 >
-                  All ({templates.length})
+                  All ({categoryCounts.All})
                 </button>
                 {TEMPLATE_CATEGORIES.map((cat) => {
-                  const count = templates.filter(
-                    (t) => t.category === cat,
-                  ).length;
+                  const count = categoryCounts[cat] ?? 0;
                   return (
                     <button
                       key={cat}

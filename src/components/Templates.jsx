@@ -127,48 +127,94 @@ const Templates = () => {
     [templateList],
   );
 
-  const styleCounts = useMemo(() => {
+  const searchFilteredTemplates = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return templateList;
+    return templateList.filter((template) => {
+      const design = resolveTemplateDesign(template);
+      const { primaryStyle, styles } = getTemplateStyles(template);
+      return [
+        template.name,
+        template.category,
+        template.layoutStyle,
+        getLayoutDisplayLabel(template, design),
+        LAYOUT_LABELS[design.layout],
+        design.fontHeading,
+        design.fontBody,
+        template.description,
+        primaryStyle,
+        ...styles,
+        ...(template.tags || []),
+      ]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(term));
+    });
+  }, [searchTerm, templateList]);
+
+  const layoutAndSearchTemplates = useMemo(
+    () =>
+      searchFilteredTemplates.filter(
+        (template) =>
+          activeLayout === "All" ||
+          resolveTemplateDesign(template).layout === activeLayout,
+      ),
+    [activeLayout, searchFilteredTemplates],
+  );
+
+  const styleAndSearchTemplates = useMemo(
+    () =>
+      searchFilteredTemplates.filter(
+        (template) =>
+          activeStyle === "All" ||
+          getTemplateStyles(template).primaryStyle === activeStyle,
+      ),
+    [activeStyle, searchFilteredTemplates],
+  );
+
+  const totalStyleCounts = useMemo(() => {
     const counts = { All: templateList.length };
     for (const style of CV_STYLE_FILTERS) {
       if (style === "All") continue;
-      counts[style] = templateList.filter((t) =>
-        getTemplateStyles(t).styles.includes(style),
+      counts[style] = templateList.filter(
+        (t) => getTemplateStyles(t).primaryStyle === style,
       ).length;
     }
     return counts;
   }, [templateList]);
 
-  const filteredTemplates = useMemo(() => {
-    const term = searchTerm.trim().toLowerCase();
-    return templateList
-      .filter((template) => {
-        if (activeStyle === "All") return true;
-        return getTemplateStyles(template).styles.includes(activeStyle);
-      })
-      .filter(
-        (template) =>
-          activeLayout === "All" ||
-          resolveTemplateDesign(template).layout === activeLayout,
-      )
-      .filter((template) => {
-        if (!term) return true;
-        const design = resolveTemplateDesign(template);
-        const { styles } = getTemplateStyles(template);
-        return [
-          template.name,
-          template.category,
-          template.layoutStyle,
-          getLayoutDisplayLabel(template, design),
-          design.fontHeading,
-          template.description,
-          ...styles,
-          ...(template.tags || []),
-        ]
-          .filter(Boolean)
-          .some((value) => String(value).toLowerCase().includes(term));
-      })
-      .sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
-  }, [activeStyle, activeLayout, searchTerm, templateList]);
+  const styleCounts = useMemo(() => {
+    const counts = { All: layoutAndSearchTemplates.length };
+    for (const style of CV_STYLE_FILTERS) {
+      if (style === "All") continue;
+      counts[style] = layoutAndSearchTemplates.filter(
+        (t) => getTemplateStyles(t).primaryStyle === style,
+      ).length;
+    }
+    return counts;
+  }, [layoutAndSearchTemplates]);
+
+  const layoutCounts = useMemo(() => {
+    const counts = { All: styleAndSearchTemplates.length };
+    for (const layout of layoutTypes) {
+      if (layout === "All") continue;
+      counts[layout] = styleAndSearchTemplates.filter(
+        (t) => resolveTemplateDesign(t).layout === layout,
+      ).length;
+    }
+    return counts;
+  }, [layoutTypes, styleAndSearchTemplates]);
+
+  const filteredTemplates = useMemo(
+    () =>
+      layoutAndSearchTemplates
+        .filter(
+          (template) =>
+            activeStyle === "All" ||
+            getTemplateStyles(template).primaryStyle === activeStyle,
+        )
+        .sort((a, b) => (b.popularity || 0) - (a.popularity || 0)),
+    [activeStyle, layoutAndSearchTemplates],
+  );
 
   const getPreviewResumeFor = (template) => {
     if (previewMode === "user" && isAuthenticated) {
@@ -276,12 +322,12 @@ const Templates = () => {
               aria-label="Filter by layout structure"
               className="min-w-0 flex-1 bg-transparent font-semibold text-slate-900 outline-none"
             >
-              <option value="All">All layouts</option>
+              <option value="All">All layouts ({layoutCounts.All ?? 0})</option>
               {layoutTypes
                 .filter((l) => l !== "All")
                 .map((layout) => (
                   <option key={layout} value={layout}>
-                    {LAYOUT_LABELS[layout] || layout}
+                    {LAYOUT_LABELS[layout] || layout} ({layoutCounts[layout] ?? 0})
                   </option>
                 ))}
             </select>
@@ -353,24 +399,32 @@ const Templates = () => {
             aria-label="Filter by resume style"
           >
             {CV_STYLE_FILTERS.map((style) => {
+              const totalCount = totalStyleCounts[style] ?? 0;
               const count = styleCounts[style] ?? 0;
-              if (style !== "All" && count === 0) return null;
               const isSelected = activeStyle === style;
+              if (style !== "All" && totalCount === 0 && !isSelected) return null;
               return (
                 <button
                   type="button"
                   key={style}
                   onClick={() => setActiveStyle(style)}
+                  aria-pressed={isSelected}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                     isSelected
                       ? "bg-brand-600 text-white shadow-2xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"
+                      : count === 0
+                        ? "bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"
                   }`}
                 >
                   <span>{style}</span>
                   <span
                     className={`rounded px-1.5 py-0.2 text-[10.5px] tabular-nums ${
-                      isSelected ? "bg-white/20 text-white" : "bg-white text-slate-500"
+                      isSelected
+                        ? "bg-white/20 text-white"
+                        : count === 0
+                          ? "bg-white/80 text-slate-400"
+                          : "bg-white text-slate-500"
                     }`}
                   >
                     {count}
@@ -571,14 +625,9 @@ const Templates = () => {
                 className="h-2.5 w-2.5 rounded-full"
                 style={{ backgroundColor: selectedDesign.accent }}
               />
-              {(selectedStyleMeta?.styles || []).slice(0, 3).map((style) => (
-                <span
-                  key={style}
-                  className="rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700"
-                >
-                  {style}
-                </span>
-              ))}
+              <span className="rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
+                {selectedStyleMeta?.primaryStyle || "Professional"}
+              </span>
             </div>
           ) : null
         }
