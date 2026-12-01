@@ -119,7 +119,7 @@ const ResumeForm = memo(function ResumeForm({
             label="Phone"
             value={resume.personalInfo.phone}
             onChange={(v) => onPersonalInfoChange("phone", v)}
-            placeholder="+1 (555) 123-4567"
+            placeholder="+880 123-456-7890"
           />
           <Field
             label="Location"
