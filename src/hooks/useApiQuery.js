@@ -1,19 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { getErrorMessage } from "../utils/apiError";
 
-/**
- * Loads data from an API call and tracks loading / error / reload.
- *
- *   const fetchUsers = useCallback(() => adminApi.listUsers(params), [params]);
- *   const { data, loading, error, reload } = useApiQuery(fetchUsers, (d) => d.users);
- *
- * `fetcher` must be memoised (useCallback): a new identity means "params
- * changed, load again". Responses that arrive after a newer request started
- * are ignored, so fast filter changes can never show stale rows.
- *
- * `loading` is derived (the latest result belongs to an older request) rather
- * than set inside the effect, which keeps renders minimal and lint-clean.
- */
 export const useApiQuery = (fetcher, select = (data) => data, { enabled = true } = {}) => {
   const [version, setVersion] = useState(0);
   const [result, setResult] = useState({ fetcher: null, version: -1, data: undefined, error: null });

@@ -52,13 +52,6 @@ const priorityPillClass = (priority) => {
   return "border-slate-200 bg-slate-50 text-slate-700";
 };
 
-/**
- * Step F4 — Option 1: Clean Studio Command Center Dashboard.
- *
- * Connects real saved resumes (with layout-accurate miniature previews) and
- * real Resume Analyzer history (`GET /api/career/history`) inside the Clean Studio
- * workspace shell.
- */
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user, resumes, templates, isAuthenticated, authchecked } = useResume();
@@ -141,7 +134,6 @@ const Dashboard = () => {
       .map(normalizeTemplateMeta);
   }, [templates]);
 
-  // Pick 3 templates covering 3 distinct layout structures for Quick Start.
   const starterTemplates = useMemo(() => {
     const picked = [];
     const usedIds = new Set();
@@ -186,7 +178,6 @@ const Dashboard = () => {
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
-      {/* Header Greeting + Focused Actions */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -214,7 +205,6 @@ const Dashboard = () => {
         </div>
       </header>
 
-      {/* 4-KPI Command Strip */}
       <section
         aria-label="Workspace metrics"
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
@@ -317,9 +307,7 @@ const Dashboard = () => {
         </Card>
       </section>
 
-      {/* Main 2-Column Split: Recent Resumes (left) + Latest Resume Analysis (right) */}
       <section className="grid gap-6 lg:grid-cols-12">
-        {/* Left: Recent Resumes */}
         <Card className="flex min-w-0 flex-col justify-between overflow-hidden lg:col-span-7">
           <div>
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
@@ -422,7 +410,6 @@ const Dashboard = () => {
           )}
         </Card>
 
-        {/* Right: Latest Resume Analysis (Real data from GET /api/career/history) */}
         <Card className="flex min-w-0 flex-col justify-between p-5 lg:col-span-5">
           <div>
             <div className="mb-4 flex items-center justify-between">
@@ -547,7 +534,6 @@ const Dashboard = () => {
         </Card>
       </section>
 
-      {/* Compact Quick-Start Templates Strip */}
       <Card className="p-5">
         <div className="mb-3.5 flex items-center justify-between gap-3">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">

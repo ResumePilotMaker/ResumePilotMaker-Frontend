@@ -10,8 +10,6 @@ const silentLogger = { warn() {} };
 
 const fakeCrypto = () => ({
   isAvailable: () => true,
-  // Not real encryption, but a reversible transform that is clearly not the
-  // plaintext — enough to prove the store never writes the token as-is.
   encrypt: (value) => Buffer.from(`enc:${Buffer.from(value).toString("base64")}`),
   decrypt: (buffer) => {
     const raw = buffer.toString("utf8");
@@ -42,7 +40,6 @@ test("token store encrypts at rest and reloads across instances", async () => {
     assert.equal(raw.includes(token), false, "plaintext token must not be on disk");
     assert.equal(JSON.parse(raw).version, 1);
 
-    // A fresh instance represents the next app launch.
     const second = createTokenStore({ filePath, crypto: fakeCrypto(), logger: silentLogger });
     assert.equal(await second.load(), token);
 

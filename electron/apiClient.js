@@ -1,28 +1,8 @@
-/**
- * Main-process HTTP client.
- *
- * Desktop requests leave from Node, not from the renderer, which is what makes
- * the architecture safe: no CORS relaxation is needed, cookies are irrelevant,
- * and the renderer never learns the API URL or a token.
- *
- * Everything here is dependency-free so the behaviour can be tested with
- * `node --test` against a throwaway local server.
- */
 
 export const DEFAULT_TIMEOUT_MS = 5000;
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 
-/**
- * Validates and normalises the configured API origin.
- *
- * Only http(s) is accepted, and plain http is restricted to loopback. Loopback
- * traffic never leaves the machine, so a packaged build may still talk to a
- * locally hosted backend; every remote API must use https.
- *
- * @param {string} raw
- * @returns {string} normalised origin, e.g. "https://api.example.com"
- */
 export const resolveApiOrigin = (raw) => {
   let parsed;
   try {
@@ -39,18 +19,9 @@ export const resolveApiOrigin = (raw) => {
     throw new Error("Plain http is only allowed for a local API");
   }
 
-  // Trailing slashes/paths are dropped: every caller joins a path itself.
   return parsed.origin;
 };
 
-/**
- * Requests JSON and turns transport/HTTP failures into one readable message.
- * The renderer receives the message only, never a raw fetch error or a stack.
- *
- * @param {string} url
- * @param {{ timeoutMs?: number, headers?: Record<string,string>, method?: string, body?: string }} [options]
- * @returns {Promise<unknown>}
- */
 export const requestJson = async (
   url,
   { timeoutMs = DEFAULT_TIMEOUT_MS, headers, method = "GET", body } = {},
@@ -61,13 +32,10 @@ export const requestJson = async (
       method,
       headers,
       body,
-      // AbortSignal.timeout keeps a dead API from hanging the window forever.
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
     const origin = new URL(url).origin;
-    // `cause` keeps the original failure available to the main-process logs,
-    // while the message stays clean enough to show through IPC.
     if (error?.name === "TimeoutError" || error?.name === "AbortError") {
       throw new Error(
         `The API at ${origin} did not respond within ${timeoutMs} ms`,
@@ -92,7 +60,6 @@ export const requestJson = async (
       (data && typeof data === "object" && data.message) ||
       `Request failed with status ${response.status}`;
     const error = new Error(message);
-    // Mirrors axios' shape loosely so callers can branch on status.
     error.status = response.status;
     throw error;
   }
@@ -100,7 +67,6 @@ export const requestJson = async (
   return data;
 };
 
-/** GET /health on the configured backend. */
 export const fetchHealth = async (apiOrigin, options) => {
   const data = await requestJson(`${apiOrigin}/health`, options);
   return {

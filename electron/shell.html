@@ -2,10 +2,6 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Only same-origin script files may run: the inline page script that
-         used to be forbidden is still forbidden, which keeps an injected
-         snippet from reaching the bridge. `style-src 'unsafe-inline'` permits
-         just the inline <style> below, not inline script. -->
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:"

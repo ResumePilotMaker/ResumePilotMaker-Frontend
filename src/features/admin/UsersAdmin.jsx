@@ -36,10 +36,6 @@ const ROLE_FILTERS = Object.values(ROLES).map((role) => ({
   label: ROLE_LABELS[role],
 }));
 
-/**
- * Super-admin only. Server-paginated user management with role updates and
- * typed-email confirmation before deletion.
- */
 const UsersAdmin = () => {
   const { user: me } = useResume();
   const [search, setSearch] = useState("");

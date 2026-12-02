@@ -5,9 +5,6 @@ import { normalizeResume } from "../utils/resume";
 import { resolveTemplate } from "../utils/templates";
 import ResumePreview from "./editor/ResumePreview";
 
-// `@page` cannot be scoped to a subtree, so it is injected only while the print
-// route is mounted. Doing it here instead of in index.css keeps the browser's
-// normal Ctrl+P on every other page exactly as it was.
 const A4_PAGE_RULE = "@page { size: A4; margin: 0 }";
 
 const useA4PageRule = () => {
@@ -20,14 +17,6 @@ const useA4PageRule = () => {
   }, []);
 };
 
-/**
- * The page a hidden Electron window loads to produce a PDF.
- *
- * It renders nothing but the resume itself - no navbar, no editor chrome - and
- * takes its content from the main-process job store, so it needs no auth, no
- * API call, and no resume id. The same route opened in a browser simply says
- * that export is desktop-only.
- */
 const PrintResume = () => {
   const { id } = useParams();
   const [state, setState] = useState({ status: "loading" });
@@ -65,9 +54,6 @@ const PrintResume = () => {
     };
   }, [id]);
 
-  // Rendering is measured, not guessed: wait for the webfonts and two paint
-  // frames before telling main the page is final. Only then does it call
-  // printToPDF, which is what stops a half-laid-out first page.
   useEffect(() => {
     if (state.status !== "ready") return undefined;
     let cancelled = false;
@@ -76,8 +62,6 @@ const PrintResume = () => {
       try {
         await document.fonts?.ready;
       } catch {
-        // A failed font load must not block the export; the fallback stack is
-        // already part of the layout.
       }
       await new Promise((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(resolve)),
@@ -88,8 +72,6 @@ const PrintResume = () => {
     };
 
     announce().catch(() => {
-      // Main times the wait out and surfaces a readable message; nothing useful
-      // can be shown in a window the user never sees.
     });
 
     return () => {

@@ -15,13 +15,6 @@ const WORKSPACE_POINTS = [
   "Instant clean A4 PDF export on Web & Desktop",
 ];
 
-/**
- * Option 1 — Split Studio Auth shell shared across Sign In, Register,
- * Forgot Password, Reset Password, and Confirm Email.
- *
- * Renders a pure white form column on desktop paired with a calm Clean Studio
- * showcase rail, and collapses cleanly into a crisp centered card on mobile.
- */
 const AuthCard = ({
   icon: Icon,
   iconTone = "blue",
@@ -30,7 +23,6 @@ const AuthCard = ({
   children,
 }) => (
   <div className="min-h-[calc(100vh-4rem)] bg-slate-50 lg:grid lg:grid-cols-12 lg:bg-white">
-    {/* Left: Focused Form Column */}
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10 sm:px-6 lg:col-span-7 lg:min-h-0 lg:px-12 lg:py-14">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 lg:max-w-[390px] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
         <div className="mb-6">
@@ -56,7 +48,6 @@ const AuthCard = ({
       </div>
     </div>
 
-    {/* Right: Calm Clean Studio Workspace Preview */}
     <aside
       aria-label="ResumePilot workspace highlights"
       className="hidden border-l border-slate-200 bg-slate-50 lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12"

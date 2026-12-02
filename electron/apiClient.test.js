@@ -29,8 +29,6 @@ test("resolveApiOrigin rejects unsafe origins", () => {
   assert.throws(() => resolveApiOrigin("not a url"), /Invalid API URL/);
 });
 
-// Loopback traffic never leaves the machine, so a locally hosted backend stays
-// reachable from a packaged build. Remote hosts are still https-only.
 test("plain http stays allowed for loopback only", () => {
   for (const origin of ["http://localhost:3000", "http://127.0.0.1:3000", "http://[::1]:3000"]) {
     assert.equal(resolveApiOrigin(origin), origin);

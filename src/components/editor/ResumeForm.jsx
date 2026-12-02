@@ -39,11 +39,6 @@ const DEFAULT_OPEN = {
   customSections: false,
 };
 
-/**
- * All 9 editable sections of the resume in one clean continuous scrollable
- * column. Controlled and stateless with respect to resume data; only local
- * expand/collapse and markdown preview states live here.
- */
 const ResumeForm = memo(function ResumeForm({
   resume,
   onFieldChange,

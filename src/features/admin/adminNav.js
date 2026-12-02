@@ -7,10 +7,6 @@ import {
 } from "lucide-react";
 import { PERMISSIONS } from "../../utils/roles";
 
-/**
- * Navigation is data, filtered by permission: a new admin screen is one entry
- * here plus one route in App.jsx.
- */
 export const ADMIN_NAV = [
   {
     to: "/admin",

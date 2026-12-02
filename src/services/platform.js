@@ -9,19 +9,6 @@ import {
   adminApi as webAdminApi,
 } from "./api";
 
-/**
- * The single place where the UI decides how to reach the backend.
- *
- * Web: the browser talks to the Express API directly, exactly as before.
- * Desktop: privileged calls go through the preload bridge into the main
- * process, which owns the API URL and the encrypted token.
- *
- * Auth, health, templates and resumes all route through here, so a component
- * never has to know whether it is running on the web or on the desktop.
- */
-
-// Absent in a normal browser tab. This is the only check the app trusts, and
-// the method itself is verified rather than assumed.
 const desktopBridge =
   typeof window !== "undefined" ? window.resumePilotDesktop : undefined;
 
@@ -35,8 +22,6 @@ const normalizeHealth = (payload) => ({
 export const systemApi = {
   health: async () => {
     if (isDesktop) {
-      // Runs in the main process: no CORS, no cookies, no API URL in the
-      // renderer. Errors arrive as a plain message via IPC.
       return normalizeHealth(await desktopBridge.system.health());
     }
 
@@ -64,8 +49,6 @@ export const systemApi = {
   },
 };
 
-// Electron wraps a rejected `invoke` in a verbose prefix. Strip it so the UI
-// shows the same message it would show on the web.
 const IPC_ERROR_PREFIX = /^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/;
 
 const toDesktopError = (error) => {
@@ -83,8 +66,6 @@ const callDesktop = async (operation) => {
   }
 };
 
-// The rest of the app branches on `error.response.status`, so a desktop 401 has
-// to look like an axios 401 rather than a plain IPC failure.
 const unauthenticated = () => {
   const error = new Error("Not authenticated");
   error.response = { status: 401, data: { message: "Not authenticated" } };
@@ -94,7 +75,6 @@ const unauthenticated = () => {
 export const authApi = {
   async login(credentials) {
     if (!isDesktop) return webAuthApi.login(credentials);
-    // Main returns { user, message, persisted }; the token stays in main.
     return { data: await callDesktop(() => desktopBridge.auth.login(credentials)) };
   },
 
@@ -119,8 +99,6 @@ export const authApi = {
   },
 };
 
-// The desktop bridge returns the API's own JSON body; wrapping it in { data }
-// keeps every consumer reading `response.data.*`, exactly as with axios.
 export const templateApi = {
   async getTemplates() {
     if (!isDesktop) return webTemplateApi.getTemplates();
@@ -133,10 +111,6 @@ export const templateApi = {
   },
 };
 
-/**
- * A4 PDF export. Desktop-only: the browser cannot write a file without a user
- * gesture on a download, and the existing web behaviour is left untouched.
- */
 export const pdfApi = {
   isSupported: isDesktop,
 
@@ -150,10 +124,6 @@ export const pdfApi = {
   },
 };
 
-/**
- * The hidden print window's half of the export handshake. The editor never
- * calls these; main rejects them from any frame that is not a print window.
- */
 export const printApi = {
   async getJob(jobId) {
     if (!isDesktop) {
@@ -194,8 +164,6 @@ export const resumeApi = {
     if (typeof desktopBridge?.resumes?.duplicate === "function") {
       return { data: await callDesktop(() => desktopBridge.resumes.duplicate(id)) };
     }
-    // Graceful fallback for desktop builds whose preload bridge predates
-    // the dedicated duplicate IPC channel.
     const existing = await callDesktop(() => desktopBridge.resumes.get(id));
     const source = existing?.resume || existing;
     if (!source) {
@@ -271,11 +239,6 @@ export const careerApi = {
   },
 };
 
-/**
- * Builds a platform-routed API object from a web implementation and the name
- * of the matching desktop bridge group. Every method keeps the axios contract
- * (`{ data }`), so callers are identical on both platforms.
- */
 const routeApi = (webApi, bridgeGroup) =>
   Object.fromEntries(
     Object.keys(webApi).map((method) => [
@@ -291,17 +254,10 @@ const routeApi = (webApi, bridgeGroup) =>
     ]),
   );
 
-/** Profile, password and email management (see services/api.js#accountApi). */
 export const accountApi = routeApi(webAccountApi, "account");
 
-/** Admin console + super-admin user management (see services/api.js#adminApi). */
 export const adminApi = routeApi(webAdminApi, "admin");
 
-/**
- * Applies a token re-issued by the API (password change). Web keeps the token
- * in localStorage for the request interceptor; on desktop main already stored
- * it, so there is nothing to do in the renderer.
- */
 export const applyReissuedToken = (token) => {
   if (!isDesktop && typeof token === "string" && token) {
     localStorage.setItem("token", token);

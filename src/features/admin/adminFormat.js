@@ -1,4 +1,3 @@
-/** Formatting + derived state shared by the admin screens. */
 
 export const formatDate = (value, options = { year: "numeric", month: "short", day: "numeric" }) => {
   const date = value ? new Date(value) : null;
@@ -7,7 +6,6 @@ export const formatDate = (value, options = { year: "numeric", month: "short", d
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Deadline -> { label, tone } for job status badges. */
 export const jobStatus = (deadline, now = Date.now()) => {
   const time = new Date(deadline).getTime();
   if (Number.isNaN(time)) return { label: "No deadline", tone: "slate", expired: false };
@@ -19,7 +17,6 @@ export const jobStatus = (deadline, now = Date.now()) => {
   return { label: "Active", tone: "emerald", expired: false };
 };
 
-/** yyyy-mm-dd for <input type="date">. */
 export const toDateInput = (value) => {
   const date = value ? new Date(value) : null;
   if (!date || Number.isNaN(date.getTime())) return "";
@@ -33,7 +30,6 @@ export const LEVEL_WEIGHTS = { High: 3, Medium: 2, Low: 1 };
 export const WORK_MODES = ["On-site", "Hybrid", "Remote"];
 export const TEMPLATE_CATEGORIES = ["Corporate", "Executive", "Tech", "Creative"];
 
-/** "Modern Tech Pro" -> "modern-tech-pro" (matches the API slug rule). */
 export const slugify = (text) =>
   String(text)
     .toLowerCase()

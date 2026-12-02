@@ -1,8 +1,3 @@
-// Renderer-side script for the Milestone 2 placeholder page.
-//
-// Runs in the sandboxed renderer, so it has no Node access at all: the only
-// privileged thing it can do is call the methods the preload exposed. If the
-// bridge were missing or broken this script would fail visibly here.
 const statusEl = document.getElementById("bridge-status");
 const detailsEl = document.getElementById("bridge-details");
 

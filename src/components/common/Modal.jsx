@@ -6,11 +6,6 @@ import { Button } from "./ui";
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/**
- * Accessible Clean Studio dialog: rendered in a portal, closes on Escape or
- * backdrop click, traps Tab focus, restores focus to the opener, and locks
- * page scroll while open.
- */
 export const Modal = ({
   open,
   onClose,
@@ -126,10 +121,6 @@ export const Modal = ({
   );
 };
 
-/**
- * Confirmation for destructive actions. With `confirmText`, the user must type
- * that exact text (e.g. an email) before the button enables.
- */
 export const ConfirmDialog = ({
   open,
   onClose,

@@ -1,9 +1,3 @@
-// Template catalogue & structured design token resolver.
-//
-// Each template exposes both legacy `styling` (for backward compatibility) and
-// structured `design` tokens (`layout`, hex colors, bundled font names,
-// `skillStyle`, `density`, `sectionOrder`) so ResumePreview renders 6 genuinely
-// distinct A4 layouts without relying on dynamic Tailwind JIT classes.
 
 export const FONT_STACKS = Object.freeze({
   Inter: '"Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, sans-serif',
@@ -518,7 +512,6 @@ export const TEMPLATES = {
   },
 };
 
-// Used whenever the requested template is missing or unknown.
 export const DEFAULT_TEMPLATE_ID = "china-executive-001";
 
 const FALLBACK_STYLING = {
@@ -531,7 +524,6 @@ const FALLBACK_STYLING = {
   skillBadge: "bg-slate-200 text-slate-800 px-3 py-1 rounded-full text-sm",
 };
 
-/** Resolves a complete, safe `design` token object for any template. */
 export const resolveTemplateDesign = (template) => {
   const bundled = template?.id ? TEMPLATES[template.id]?.design : null;
   const raw = template?.design && typeof template.design === "object" ? template.design : {};
@@ -567,10 +559,6 @@ export const resolveTemplateDesign = (template) => {
   };
 };
 
-/**
- * Strips legacy "China " prefixes from template names/descriptions and merges
- * upgraded bundled styling/design tokens when a DB row predates v3.
- */
 export const normalizeTemplateMeta = (template) => {
   if (!template) return template;
   const bundled = TEMPLATES[template.id];
@@ -612,15 +600,9 @@ export const normalizeTemplateMeta = (template) => {
   };
 };
 
-/** Clean display code without legacy `china-` prefix for UI badges. */
 export const formatTemplateSlug = (slug) =>
   String(slug || "").replace(/^china-/i, "");
 
-/**
- * Resolve a template id to a template object.
- * `apiTemplates` wins over bundled entries so server-side/admin edits apply
- * immediately without a redeploy.
- */
 export const resolveTemplate = (templateId, apiTemplates = []) => {
   const fromApi = Array.isArray(apiTemplates)
     ? apiTemplates.find((t) => t?.id === templateId)
@@ -637,7 +619,6 @@ export const resolveTemplate = (templateId, apiTemplates = []) => {
   };
 };
 
-/** True when the id maps to a real template. Used to warn on bad URLs. */
 export const isKnownTemplate = (templateId, apiTemplates = []) => {
   if (!templateId) return false;
   if (TEMPLATES[templateId]) return true;

@@ -44,7 +44,7 @@ const TemplatesAdmin = () => {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [status, setStatus] = useState("");
-  const [editing, setEditing] = useState(null); // null | "new" | template
+  const [editing, setEditing] = useState(null);
   const [toDelete, setToDelete] = useState(null);
   const openNew = params.get("new") === "1";
 

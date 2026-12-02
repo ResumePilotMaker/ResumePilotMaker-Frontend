@@ -24,7 +24,6 @@ import { ConfirmDialog, Modal } from "./common/Modal";
 import ScaledResumePreview from "./templates/ScaledResumePreview";
 import TemplateThumbnail from "./templates/TemplateThumbnail";
 
-// Guard against missing/invalid ISO strings on legacy rows.
 const formatDate = (value) => {
   if (!value) return "recently";
   const date = new Date(value);
@@ -43,14 +42,6 @@ const toTimestamp = (value) => {
   return Number.isNaN(ts) ? 0 : ts;
 };
 
-/**
- * Step F7 — Option 1: Clean Studio Visual A4 Grid + List Toggle.
- *
- * Displays each saved resume with a real scaled A4 preview of the user's own
- * content in its selected template, alongside live search, sort, Quick Preview,
- * Edit, Analyze Resume, Duplicate (`POST /api/resumes/:id/duplicate`), and
- * accessible Delete confirmation (`ConfirmDialog`).
- */
 const MyResumes = () => {
   const navigate = useNavigate();
   const {
@@ -64,14 +55,13 @@ const MyResumes = () => {
   } = useResume();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("updated"); // updated | title | completion | oldest
-  const [viewMode, setViewMode] = useState("grid"); // grid | list
+  const [sortBy, setSortBy] = useState("updated");
+  const [viewMode, setViewMode] = useState("grid");
   const [duplicatingId, setDuplicatingId] = useState(null);
   const [previewItem, setPreviewItem] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Wait for auth bootstrap so a browser reload never bounces signed-in users.
   useEffect(() => {
     if (authchecked && !isAuthenticated) {
       navigate("/login", { replace: true, state: { from: "/my-resumes" } });
@@ -173,7 +163,6 @@ const MyResumes = () => {
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
-      {/* Header Row */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex items-center gap-3">
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -200,7 +189,6 @@ const MyResumes = () => {
         </div>
       </header>
 
-      {/* Search, Sort & View Toolbar */}
       {resumes.length > 0 && (
         <section
           aria-label="Filter and sort resumes"
@@ -283,7 +271,6 @@ const MyResumes = () => {
         </section>
       )}
 
-      {/* Main Library Content */}
       {resumes.length === 0 ? (
         <section className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
           <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
@@ -341,7 +328,6 @@ const MyResumes = () => {
                 key={resume._id}
                 className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs transition duration-200 hover:border-brand-300 hover:shadow-md"
               >
-                {/* Live Scaled A4 Preview Stage */}
                 <div className="relative border-b border-slate-100 bg-slate-50/90 p-4 pb-3">
                   <Link
                     to={`/editor/${resume._id}`}
@@ -365,7 +351,6 @@ const MyResumes = () => {
                   </button>
                 </div>
 
-                {/* Card Metadata + Actions */}
                 <div className="flex flex-1 flex-col justify-between space-y-3.5 p-4">
                   <div className="min-w-0">
                     <div className="flex items-start justify-between gap-2">
@@ -528,7 +513,6 @@ const MyResumes = () => {
         </section>
       )}
 
-      {/* Quick Preview Modal */}
       <Modal
         open={Boolean(previewItem)}
         onClose={() => setPreviewItem(null)}
@@ -602,7 +586,6 @@ const MyResumes = () => {
         )}
       </Modal>
 
-      {/* Accessible Delete Confirmation Dialog */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onClose={() => !isDeleting && setDeleteTarget(null)}

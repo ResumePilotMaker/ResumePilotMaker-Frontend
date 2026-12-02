@@ -40,13 +40,6 @@ const ROUTE_TITLES = [
   { prefix: "/admin", label: "Admin Console" },
 ];
 
-/**
- * Clean Studio (Option 1) signed-in workspace shell.
- *
- * Provides a calm white collapsible left sidebar, a thin sticky top utility bar
- * with breadcrumbs + quick actions, and a slide-over mobile navigation drawer.
- * Automatically starts compact on `/editor/*` to maximize A4 editing width.
- */
 const AppShell = ({ children }) => {
   const { user, logout } = useResume();
   const location = useLocation();
@@ -57,8 +50,6 @@ const AppShell = ({ children }) => {
   const [collapseOverride, setCollapseOverride] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Editor starts compact so the side-by-side preview gets full width; user can
-  // expand/collapse manually at any time.
   const collapsed = collapseOverride ?? isEditorRoute;
 
   useEffect(() => {
@@ -155,7 +146,6 @@ const AppShell = ({ children }) => {
         </div>
       </div>
 
-      {/* Sidebar Bottom User Strip */}
       <div className="mt-6 border-t border-slate-100 pt-3">
         <div
           className={`flex items-center gap-2.5 rounded-lg p-1.5 ${
@@ -201,7 +191,6 @@ const AppShell = ({ children }) => {
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      {/* Desktop Collapsible Left Sidebar */}
       <aside
         className={`no-print hidden shrink-0 border-r border-slate-200 bg-white transition-[width] duration-200 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col ${
           collapsed ? "w-[68px]" : "w-60"
@@ -257,7 +246,6 @@ const AppShell = ({ children }) => {
         {renderNavSections(collapsed, undefined)}
       </aside>
 
-      {/* Mobile Slide-Over Drawer */}
       {mobileOpen && (
         <div className="no-print fixed inset-0 z-70 flex lg:hidden">
           <div
@@ -296,9 +284,7 @@ const AppShell = ({ children }) => {
         </div>
       )}
 
-      {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Clean Studio Top Utility Bar */}
         <header className="no-print sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button

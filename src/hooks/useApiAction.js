@@ -2,17 +2,6 @@ import { useCallback, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import { getErrorMessage, getFieldErrors } from "../utils/apiError";
 
-/**
- * Runs a mutating API call with a pending flag, toasts and field errors.
- *
- *   const save = useApiAction((body) => adminApi.createJob(body), {
- *     success: "Job created", onSuccess: () => reload(),
- *   });
- *   const { ok } = await save.run(body);
- *
- * Never throws: callers branch on `ok`. Double submits are ignored while a
- * call is in flight.
- */
 export const useApiAction = (action, { success, error: errorFallback, onSuccess, silentError } = {}) => {
   const [pending, setPending] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});

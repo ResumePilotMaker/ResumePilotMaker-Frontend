@@ -11,11 +11,6 @@ import AuthCard from "./AuthCard";
 
 const TOKEN_PATTERN = /^[a-f0-9]{32,128}$/i;
 
-/**
- * Landing page of the confirmation link (/confirm-email?token=...). With a token
- * in the URL it confirms immediately (once, even under StrictMode); without one
- * it lets the user paste the confirmation code.
- */
 const ConfirmEmailPage = () => {
   const [params] = useSearchParams();
   const { isAuthenticated, getCurrentUser } = useResume();

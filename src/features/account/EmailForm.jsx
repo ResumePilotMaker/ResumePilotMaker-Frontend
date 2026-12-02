@@ -9,10 +9,6 @@ import SectionTitle from "./SectionTitle";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * Two-step email change: request (password + new address) -> the API mails a
- * confirmation link to the new address -> /confirm-email finishes it.
- */
 const EmailForm = ({ autoFocus }) => {
   const { user, getCurrentUser } = useResume();
   const [form, setForm] = useState({ email: "", password: "" });

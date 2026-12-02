@@ -8,9 +8,6 @@ import {
   Trash2,
 } from "lucide-react";
 
-/**
- * Accessible Clean Studio collapsible section card shared across all 9 editor sections.
- */
 const SectionCard = memo(function SectionCard({
   title,
   icon,
@@ -86,9 +83,6 @@ const SectionCard = memo(function SectionCard({
   );
 });
 
-/**
- * Repeatable entry row with native drag-to-reorder + accessible arrow buttons.
- */
 export const RepeatableRow = memo(function RepeatableRow({
   index,
   total,
