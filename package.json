@@ -49,11 +49,19 @@
     "files": [
       "dist-desktop/**/*",
       "electron/**/*",
+      "build/icon.png",
       "!electron/*.test.js",
       "!node_modules/**/*"
     ],
     "asar": true,
     "electronDist": "node_modules/electron/dist",
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Office",
+      "target": [
+        "AppImage"
+      ]
+    },
     "win": {
       "icon": "build/icon.ico",
       "target": [

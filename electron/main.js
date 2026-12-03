@@ -27,6 +27,7 @@ const PROJECT_ROOT = path.join(ELECTRON_DIR, "..");
 const SHELL_PAGE = path.join(ELECTRON_DIR, "shell.html");
 const PRELOAD_SCRIPT = path.join(ELECTRON_DIR, "preload.cjs");
 const DESKTOP_DIST_INDEX = path.join(PROJECT_ROOT, "dist-desktop", "index.html");
+const APP_ICON = path.join(PROJECT_ROOT, "build", "icon.png");
 
 const DEV_SERVER_URL =
   process.env.RESUMEPILOT_RENDERER_URL || "http://localhost:5173";
@@ -348,6 +349,7 @@ const createMainWindow = () => {
     minWidth: 900,
     minHeight: 600,
     title: "ResumePilot Desktop",
+    icon: APP_ICON,
     backgroundColor: "#f8fafc",
     show: false,
     webPreferences: {

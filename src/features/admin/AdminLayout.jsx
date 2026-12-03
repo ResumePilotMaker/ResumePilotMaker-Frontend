@@ -49,7 +49,7 @@ const AdminLayout = () => {
       ? {
           dot: "bg-emerald-500",
           text: "text-emerald-700",
-          label: "MySQL Connected",
+          label: "Active Connection",
         }
       : dbState === "error"
         ? {
