@@ -6,9 +6,7 @@ ResumePilot is a React 19 + Vite web frontend with an Electron desktop shell. Th
 
 - Windows 10/11 (for the documented installer workflow)
 - Node.js 22.12+ LTS (or Node.js 20.19+) and npm
-- A running ResumePilot backend; see [the backend setup guide](../ResumePilotMaker-backend/README.md)
-
-For complete setup—including MySQL and first-time database setup—see [SETUP_FOR_FRIEND.md](SETUP_FOR_FRIEND.md).
+- A running ResumePilot backend; see [ResumePilotMaker-backend](https://github.com/mosarrofcodes/ResumePilotMaker-backend) for MySQL & API setup.
 
 ## Run locally
 
